@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <style>
+    .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+    .sub   { font-size: 12px; fill: #475569; }
+    .tick  { font-size: 11px; fill: #475569; }
+    .pt    { font-size: 11px; font-weight: 700; fill: #0f172a; }
+    .ar    { font-size: 11px; fill: #b91c1c; font-style: italic; }
+    .ap    { font-size: 11px; fill: #6d28d9; font-style: italic; }
+    .ag    { font-size: 11px; fill: #475569; font-style: italic; }
+
+    .bg            { fill: #ffffff; }
+    .axis          { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+    .grid          { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+    .line-baseline { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; opacity: 0.8; }
+    .line-warmup   { stroke: #7c3aed; stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; opacity: 0.8; }
+    .line-loss     { fill: none; stroke: #3b82f6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .dot-start  { fill: #dc2626; }
+    .dot-early  { fill: #f59e0b; }
+    .dot-warmup { fill: #7c3aed; }
+    .dot-final  { fill: #22c55e; }
+
+    @media (prefers-color-scheme: dark) {
+      .title { fill: #f1f5f9; }
+      .sub   { fill: #94a3b8; }
+      .tick  { fill: #94a3b8; }
+      .pt    { fill: #e2e8f0; }
+      .ar    { fill: #fca5a5; }
+      .ap    { fill: #c4b5fd; }
+      .ag    { fill: #94a3b8; }
+      .bg            { fill: #0d1117; }
+      .axis          { stroke: #64748b; }
+      .grid          { stroke: #1e293b; }
+      .line-baseline { stroke: #f87171; }
+      .line-warmup   { stroke: #c4b5fd; }
+      .line-loss     { stroke: #60a5fa; }
+      .dot-start  { fill: #f87171; }
+      .dot-early  { fill: #fcd34d; }
+      .dot-warmup { fill: #c4b5fd; }
+      .dot-final  { fill: #86efac; }
+    }
+  </style>
+
+  <rect x="0" y="0" width="760" height="430" rx="12" class="bg"/>
+
+  <text x="380" y="30" text-anchor="middle" class="title">AzNEOBERT Training Loss · Phase 1</text>
+  <text x="380" y="50" text-anchor="middle" class="sub">8× H200 · global batch 2,304 · seq len 1,024 · bf16 · DeepSpeed ZeRO-2</text>
+
+  <line x1="80" y1="80"  x2="80"  y2="330" class="axis"/>
+  <line x1="80" y1="330" x2="720" y2="330" class="axis"/>
+
+  <line x1="80" y1="288" x2="720" y2="288" class="grid"/>
+  <line x1="80" y1="247" x2="720" y2="247" class="grid"/>
+  <line x1="80" y1="205" x2="720" y2="205" class="grid"/>
+  <line x1="80" y1="163" x2="720" y2="163" class="grid"/>
+  <line x1="80" y1="122" x2="720" y2="122" class="grid"/>
+  <line x1="80" y1="80"  x2="720" y2="80"  class="grid"/>
+
+  <text x="72" y="334" text-anchor="end" class="tick">0</text>
+  <text x="72" y="292" text-anchor="end" class="tick">2</text>
+  <text x="72" y="251" text-anchor="end" class="tick">4</text>
+  <text x="72" y="209" text-anchor="end" class="tick">6</text>
+  <text x="72" y="167" text-anchor="end" class="tick">8</text>
+  <text x="72" y="126" text-anchor="end" class="tick">10</text>
+  <text x="72" y="84"  text-anchor="end" class="tick">12</text>
+  <text x="32" y="208" text-anchor="middle" class="sub" transform="rotate(-90 32 208)">MLM loss</text>
+
+  <text x="80"  y="350" text-anchor="middle" class="tick">0</text>
+  <text x="222" y="350" text-anchor="middle" class="tick">1,000</text>
+  <text x="364" y="350" text-anchor="middle" class="tick">2,000</text>
+  <text x="506" y="350" text-anchor="middle" class="tick">3,000</text>
+  <text x="649" y="350" text-anchor="middle" class="tick">4,000</text>
+  <line x1="667" y1="328" x2="667" y2="333" class="axis"/>
+  <text x="667" y="362" text-anchor="middle" class="tick" font-size="9">4,131</text>
+  <text x="380" y="380" text-anchor="middle" class="sub">optimizer step</text>
+
+  <line x1="80" y1="99" x2="720" y2="99" class="line-baseline"/>
+  <text x="718" y="93" text-anchor="end" class="ar">ln(64,000) ≈ 11.07 — random init baseline</text>
+
+  <line x1="429" y1="80" x2="429" y2="330" class="line-warmup"/>
+  <text x="424" y="76" text-anchor="end" class="ap">warmup complete — step 2,456 · lr = 1×10⁻⁴</text>
+
+  <path d="M 80 99 C 96 100, 102 145, 108 164 S 350 230, 429 245 S 600 270, 667 281"
+        class="line-loss"/>
+
+  <circle cx="80"  cy="99"  r="5" class="dot-start"/>
+  <circle cx="108" cy="164" r="5" class="dot-early"/>
+  <circle cx="429" cy="245" r="5" class="dot-warmup"/>
+  <circle cx="667" cy="281" r="5" class="dot-final"/>
+
+  <text x="93"  y="93"  class="pt">11.10</text>
+  <text x="121" y="158" class="pt">7.95  (step 200)</text>
+  <text x="441" y="239" class="pt">4.06  (step 2,456)</text>
+  <text x="658" y="274" text-anchor="end" class="pt">2.35  (step 4,131)</text>
+
+  <text x="380" y="408" text-anchor="middle" class="ag">~1.24M tokens/sec · 1.68 s/step · loss 11.10 → 2.35 in 3% of total training</text>
+</svg>
