@@ -43,7 +43,8 @@ Training from scratch with a language-specific tokenizer (64k vocab, 1.67 fertil
 
 ## Architecture
 
-<img src="neobert-layer.svg" alt="NeoBERT transformer layer: Pre-RMSNorm → fused QKV projection → RoPE → Flash Attention 3 → Add → Pre-RMSNorm → SwiGLU FFN → Add" />
+<img src="neobert-layer.svg" class="light-img" alt="NeoBERT transformer layer: Pre-RMSNorm → fused QKV projection → RoPE → Flash Attention 3 → Add → Pre-RMSNorm → SwiGLU FFN → Add" />
+<img src="neobert-layer-dark.svg" class="dark-img" alt="NeoBERT transformer layer: Pre-RMSNorm → fused QKV projection → RoPE → Flash Attention 3 → Add → Pre-RMSNorm → SwiGLU FFN → Add" />
 
 AzNEOBERT follows the NeoBERT design — a modernized BERT replacing every outdated component with its current best-practice equivalent.
 
@@ -161,7 +162,8 @@ The `torch.compile` gain of 37% is notable given the RoPE complex operation warn
 
 ## Loss Curve
 
-<img src="loss-curve.svg" alt="Training loss curve: 11.10 at step 0 (random init), 7.95 at step 200, 4.06 at step 2,456 (warmup complete), 2.35 at step 4,131" />
+<img src="loss-curve.svg" class="light-img" alt="Training loss curve: 11.10 at step 0 (random init), 7.95 at step 200, 4.06 at step 2,456 (warmup complete), 2.35 at step 4,131" />
+<img src="loss-curve-dark.svg" class="dark-img" alt="Training loss curve: 11.10 at step 0 (random init), 7.95 at step 200, 4.06 at step 2,456 (warmup complete), 2.35 at step 4,131" />
 
 | Step | Loss | Note |
 |---|---|---|

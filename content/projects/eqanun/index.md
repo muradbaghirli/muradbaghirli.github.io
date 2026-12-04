@@ -40,15 +40,15 @@ A citizen types *"ev sahibim pulu vermir"* (my landlord won't pay) and gets noth
 
 The core challenge: build a retrieval system that works across all user types, handles a morphologically rich and under-resourced language, resolves encoding ambiguities, and returns legally correct results — fast enough that users don't abandon it.
 
-<img src="eqanun-user-matrix.png" class="light-img" alt="User type retrieval strategy matrix" />
-<img src="user_type_retrieval_strategy_matrix.svg" class="dark-img" alt="User type retrieval strategy matrix" />
+<img src="user-matrix.svg" class="light-img" alt="User type retrieval strategy matrix" />
+<img src="user-matrix-dark.svg" class="dark-img" alt="User type retrieval strategy matrix" />
 
 ---
 
 ## Architecture Overview
 
-<img src="eqanun-architecture.png" class="light-img" alt="System architecture pipeline" />
-<img src="eqanun_system_architecture_v2.svg" class="dark-img" alt="System architecture pipeline" />
+<img src="architecture.svg" class="light-img" alt="System architecture pipeline" />
+<img src="architecture-dark.svg" class="dark-img" alt="System architecture pipeline" />
 
 The pipeline has six stages, all executed within a 200ms latency budget:
 
@@ -104,8 +104,8 @@ Azerbaijani is low-resource (~10M speakers, limited NLP tooling). Training an em
 
 ## Results
 
-<img src="eqanun-optimization.png" class="light-img" alt="User type retrieval strategy matrix" />
-<img src="eqanun-optimization-dark.png" class="dark-img" alt="User type retrieval strategy matrix" />
+<img src="optimization.svg" class="light-img" alt="Optimization results: 39% smaller model with 85% of MRR@10 retained, and the 200 ms latency budget per pipeline stage" />
+<img src="optimization-dark.svg" class="dark-img" alt="Optimization results: 39% smaller model with 85% of MRR@10 retained, and the 200 ms latency budget per pipeline stage" />
 
 | Metric | Value |
 |---|---|
