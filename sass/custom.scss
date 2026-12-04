@@ -1,0 +1,420 @@
+// Site-specific additions on top of tabi (loaded via config.extra.stylesheets).
+
+// Light/dark figure pairs in project pages:
+// <img class="light-img"> + <img class="dark-img">. tabi's JS sets
+// data-theme on <html>; without JS we follow the OS preference.
+.dark-img {
+    display: none;
+}
+
+[data-theme='dark'] {
+    .light-img {
+        display: none;
+    }
+    .dark-img {
+        display: block;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        .light-img {
+            display: none;
+        }
+        .dark-img {
+            display: block;
+        }
+    }
+}
+
+// Figures inside articles: give them breathing room.
+#page-content .light-img,
+#page-content .dark-img {
+    margin-block: 1.5rem;
+}
+
+// Home banner: headline under the name.
+#banner-container-home #home-banner-text #home-banner-headline {
+    margin: 0 0 1rem;
+    color: var(--meta-color);
+    font-weight: 400;
+    font-size: 1.05rem;
+    line-height: 1.6rem;
+}
+
+#banner-container-home #image-container-home #banner-home-img {
+    border-radius: 50%;
+}
+
+// Project cards: the feature artwork is centred in a wide 1200x750 canvas;
+// a 4:3 cover crop trims the empty side margins so it reads at card size.
+.cards .card .card-image {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+#all-experience {
+    margin-top: 2rem;
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// khalilli.ai look: neutral zinc palette, black/white ink, system fonts,
+// soft tinted cards, mono meta lines, narrow 48rem column.
+// ───────────────────────────────────────────────────────────────────────────
+
+@mixin khalilli-vars($theme) {
+    @if $theme == 'light' {
+        --background-color: #f4f4f5;
+        --bg-0: #e4e4e7;
+        --bg-1: #e4e4e7;
+        --bg-2: #00000008;
+        --bg-3: #d4d4d8;
+        --hover-color: #fafafa;
+        --primary-color: #171717;
+        --divider-color: #e5e5e5;
+        --text-color: #404040;
+        --text-color-high-contrast: #171717;
+        --meta-color: #525252;
+        --codeblock-bg: #27272a;
+        --codeblock-highlight: #3f3f46;
+        --block-bg: #00000008;
+        --header-bg: #0000000d;
+    } @else {
+        --background-color: #18181b;
+        --bg-0: #27272a;
+        --bg-1: #27272a;
+        --bg-2: #ffffff14;
+        --bg-3: #3f3f46;
+        --hover-color: #18181b;
+        --primary-color: #fafafa;
+        --divider-color: #ffffff1a;
+        --text-color: #d4d4d4;
+        --text-color-high-contrast: #fafafa;
+        --meta-color: #a3a3a3;
+        --codeblock-bg: #27272a;
+        --codeblock-highlight: #3f3f46;
+        --block-bg: #ffffff14;
+        --header-bg: #ffffff0d;
+    }
+}
+
+:root {
+    @include khalilli-vars('light');
+    --sans-serif-font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --serif-font: var(--sans-serif-font);
+    --header-font: var(--sans-serif-font);
+    --mono-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --code-font: var(--mono-font);
+    --max-layout-width: 48rem;
+    line-height: 1.75;
+}
+
+[data-theme='dark'] {
+    @include khalilli-vars('dark');
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        @include khalilli-vars('dark');
+    }
+}
+
+body {
+    background: var(--background-color);
+}
+
+// ── Header: sticky, blurred, compact; lowercase nav ───────────────────────
+header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background-color: var(--header-bg);
+    font-family: var(--sans-serif-font);
+}
+
+.navbar {
+    padding-block: 0.4rem;
+    padding-inline: 1rem;
+    max-width: 56rem; // header a touch wider than content, like Linkita
+}
+
+.home-title {
+    color: var(--text-color-high-contrast);
+    font-weight: 600;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+}
+
+.nav-links {
+    color: var(--text-color);
+    font-weight: 400;
+    text-transform: lowercase;
+}
+
+// ── Links: same ink as headings, underlined, fade on hover ────────────────
+a,
+a:hover {
+    background-color: transparent;
+}
+
+a:not(.no-hover-padding):hover::before {
+    display: none;
+}
+
+main a,
+#page-content a,
+#banner-home-subtitle a {
+    color: var(--text-color-high-contrast);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+a:hover,
+main a:hover {
+    color: var(--text-color-high-contrast);
+    opacity: 0.8;
+}
+
+.nav-links:hover,
+.home-title:hover {
+    color: var(--text-color-high-contrast);
+}
+
+main a.external:not(:has(img, svg, video, picture, figure)):hover::after {
+    background-color: currentColor;
+}
+
+// ── Headings: heavy, tight ────────────────────────────────────────────────
+h1,
+h2,
+h3,
+h4 {
+    color: var(--text-color-high-contrast);
+    font-family: var(--sans-serif-font);
+    letter-spacing: -0.015em;
+}
+
+h1 { font-weight: 800; }
+h2 { font-weight: 700; }
+h3, h4 { font-weight: 600; }
+
+.section-title {
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.bottom-divider {
+    border-bottom-color: var(--divider-color);
+}
+
+// ── Home banner ───────────────────────────────────────────────────────────
+#banner-container-home #home-banner-text {
+    color: var(--text-color-high-contrast);
+
+    #home-banner-header {
+        font-weight: 800;
+        font-size: 2.25rem;
+        letter-spacing: -0.025em;
+    }
+
+    #banner-home-subtitle {
+        color: var(--text-color);
+        font-weight: 400;
+    }
+}
+
+#banner-container-home #home-banner-text #home-banner-headline {
+    font-family: var(--mono-font);
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+// ── Cards: text-only tinted blocks, 2-up grid, mono meta line ─────────────
+.cards {
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+
+    .card {
+        display: block;
+        position: relative;
+        box-shadow: none;
+        border-radius: 0.5rem;
+        background: var(--block-bg);
+        min-height: 0;
+        color: var(--text-color);
+        text-decoration: none;
+        transition: transform 0.1s ease;
+
+        &:hover {
+            background-color: var(--block-bg);
+            opacity: 1;
+        }
+
+        &:hover .card-description {
+            color: var(--text-color);
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
+
+        .card-image,
+        .card-image-placeholder {
+            display: none;
+        }
+
+        .card-info {
+            padding: 1.25rem 1.5rem;
+            text-align: start;
+        }
+
+        .card-title {
+            margin: 0 0 0.5rem;
+            color: var(--text-color-high-contrast);
+            font-weight: 700;
+            font-size: 1.25rem;
+            line-height: 1.2;
+        }
+
+        .card-description {
+            color: var(--text-color);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+    }
+}
+
+.card-meta {
+    margin-top: 0.75rem;
+    color: var(--text-color);
+    font-size: 0.85rem;
+    font-family: var(--mono-font);
+    opacity: 0.8;
+}
+
+// ── Lists (experience rows, archive): mono dates ──────────────────────────
+.bloglist-meta .date,
+.meta,
+.article-meta {
+    font-family: var(--mono-font);
+}
+
+.bloglist-title a,
+main .bloglist-title a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.all-posts a {
+    text-decoration: none;
+}
+
+// ── Article body ──────────────────────────────────────────────────────────
+article,
+#page-content,
+.full-width {
+    font-family: var(--sans-serif-font);
+}
+
+code {
+    font-family: var(--mono-font);
+}
+
+hr {
+    border-color: var(--divider-color);
+}
+
+// ── Footer: small and quiet ───────────────────────────────────────────────
+footer {
+    opacity: 0.6;
+    font-size: 0.875rem;
+
+    .social img {
+        filter: grayscale(1);
+    }
+}
+
+[data-theme='dark'] footer .social img {
+    filter: invert(1) grayscale(1);
+}
+
+// ── Refinements ───────────────────────────────────────────────────────────
+// Full-bleed header background while the nav stays in the column.
+header {
+    box-shadow: 0 0 0 100vmax var(--header-bg);
+    clip-path: inset(0 -100vmax);
+    background-color: var(--header-bg);
+}
+
+#banner-container-home #home-banner-text #banner-home-subtitle p,
+#page-content p,
+#page-content li {
+    line-height: 1.75;
+}
+
+.cards .card .card-title,
+.cards .card .card-description {
+    font-weight: 400;
+}
+
+.cards .card .card-title {
+    font-weight: 700;
+}
+
+// Experience rows: compact, like khalilli's archive lists.
+.home-experience .bloglist-container {
+    grid-template-columns: 9rem 1fr;
+}
+
+.home-experience .bloglist-meta,
+.home-experience .bloglist-content {
+    padding-block: 0.9rem;
+}
+
+.home-experience .bloglist-content .bloglist-title {
+    font-size: 1.05rem;
+}
+
+.home-experience .bloglist-content .description p {
+    margin: 0.15rem 0 0;
+    color: var(--meta-color);
+    font-size: 0.95rem;
+}
+
+.home-experience .bloglist-meta .date {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+// Table headers and code-language labels: subtle grey, not solid accent.
+table thead tr,
+.full-width table thead tr,
+#page-content table thead tr {
+    background-color: var(--bg-0);
+    color: var(--text-color-high-contrast);
+}
+
+pre[data-lang]::before,
+pre::before {
+    background-color: var(--codeblock-highlight) !important;
+    color: #fafafa !important;
+}
+
+// Mobile: tighter header and list rows.
+@media only screen and (max-width: 600px) {
+    .navbar { padding-block: 0.2rem; }
+    .home-title { font-size: 1.3rem; }
+    .nav-links { padding: 0.4rem; line-height: 2; }
+    .home-experience .bloglist-meta { padding-block: 0.9rem 0; }
+    .home-experience .bloglist-content { padding-block: 0.2rem 0.9rem; }
+}
+
+.all-posts a {
+    font-size: 1rem;
+    font-weight: 500;
+}
