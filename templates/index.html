@@ -1,0 +1,43 @@
+{#- Home page: tabi's home banner, featured project cards and an experience list. -#}
+{% extends "base.html" %}
+
+{% block main_content %}
+<main class="projects-first">
+{%- if config.extra.hcard %}
+    {%- include "partials/hcard.html" -%}
+{% endif -%}
+
+{%- include "partials/home_banner.html" -%}
+
+{%- include "partials/main_page_projects_list.html" -%}
+
+{%- if section.extra.experience %}
+    <div id="posts-list" class="home-experience">
+        <div>
+            {{< page_header title="Experience" />}}
+        </div>
+        <div class="bloglist-container">
+            {%- for item in section.extra.experience %}
+                {%- set divider = not loop.last -%}
+                <section class="bloglist-meta {% if divider %}bottom-divider{% endif %}">
+                    <ul>
+                        <li class="date">{{ item.when }}</li>
+                    </ul>
+                </section>
+                <section class="bloglist-content {% if divider %}bottom-divider{% endif %}">
+                    <div>
+                        <h2 class="bloglist-title"><a href="{{ get_url(path='@/experience.md') }}">{{ item.role }}</a></h2>
+                        <div class="description"><p>{{ item.org }}</p></div>
+                    </div>
+                </section>
+            {%- endfor %}
+        </div>
+        <div class="all-posts" id="all-experience">
+            <a href="{{ get_url(path='@/experience.md') }}">Full experience&nbsp;<span class="arrow">⟶</span></a>
+        </div>
+    </div>
+{%- endif %}
+</main>
+
+{%- include "partials/extra_features.html" -%}
+{% endblock main_content %}

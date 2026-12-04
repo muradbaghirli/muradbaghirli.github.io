@@ -1,0 +1,109 @@
+base_url = "https://muradbaghirli.github.io"
+title = "Murad Baghirli"
+description = "ML Engineer working on search, retrieval, and language model training. MSE in Computer Science at Johns Hopkins."
+author = "Murad Baghirli"
+default_language = "en"
+theme = "tabi"
+
+compile_sass = true
+minify_html = true
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+build_search_index = true
+
+taxonomies = [{ name = "tags", feed = true }]
+
+[search]
+include_title = true
+include_description = true
+include_path = true
+include_content = true
+index_format = "elasticlunr_json"
+
+[markdown]
+smart_punctuation = true
+bottom_footnotes = true
+external_links_class = "external"
+github_alerts = true
+
+[markdown.highlighting]
+theme = "catppuccin-frappe"
+style = "class"
+
+[link_checker]
+internal_level = "error"
+# LinkedIn answers automated requests with HTTP 999.
+skip_prefixes = ["https://www.linkedin.com/"]
+skip_anchor_prefixes = ["https://github.com/"]
+
+[extra]
+# Appearance
+theme_switcher = true
+default_theme = ""
+skin = ""
+browser_theme_color = ["#f4f4f5", "#18181b"]
+override_serif_with_sans = true
+stylesheets = ["custom.css"]
+
+# Fonts: tabi's Inter subset for the header.
+enable_subset = true
+custom_subset = false
+
+# Favicons (files in static/)
+favicon = "favicon-32x32.png"
+
+# Header menu
+menu = [
+    { name = "projects", url = "projects", trailing_slash = true },
+    { name = "experience", url = "experience", trailing_slash = true },
+    { name = "about", url = "about", trailing_slash = true },
+    { name = "resume", url = "murad_baghirli_resume.pdf", trailing_slash = false },
+]
+
+# Articles
+show_date = true
+show_reading_time = true
+show_author = false
+toc = false
+copy_button = true
+katex = false
+mermaid = false
+quick_navigation_buttons = false
+show_previous_next_article_links = false
+iine = false
+post_listing_date = "date"
+long_date_format = ""
+short_date_format = ""
+separator = "•"
+
+# Cards (projects listing)
+enable_cards_tag_filtering = true
+
+# Remote repository (no "see changes"/"source" links)
+show_remote_changes = false
+show_remote_source = false
+
+
+# Footer
+feed_icon = true
+full_content_in_feed = false
+email = "mbaghir1@jh.edu"
+encode_plaintext_email = true
+socials = [
+    { name = "github", url = "https://github.com/muradbaghirli", icon = "github" },
+    { name = "linkedin", url = "https://www.linkedin.com/in/muradbaghirli/", icon = "linkedin" },
+]
+footer_menu = [
+    { url = "tags", name = "tags", trailing_slash = true },
+    { url = "sitemap.xml", name = "sitemap", trailing_slash = false },
+]
+copyright = "© $CURRENT_YEAR $AUTHOR"
+
+# Content Security Policy
+enable_csp = true
+allowed_domains = [
+    { directive = "font-src", domains = ["'self'", "data:"] },
+    { directive = "img-src", domains = ["'self'", "https://*", "data:"] },
+    { directive = "script-src", domains = ["'self'"] },
+    { directive = "style-src", domains = ["'self'"] },
+]
