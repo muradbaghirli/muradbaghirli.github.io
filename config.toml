@@ -50,7 +50,7 @@ enable_subset = true
 custom_subset = false
 
 # Favicons (files in static/)
-favicon = "favicon-32x32.png"
+favicon = "favicon.png"
 
 # Header menu
 menu = [
