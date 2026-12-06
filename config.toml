@@ -55,6 +55,7 @@ favicon = "favicon-m.png"
 # Header menu
 menu = [
     { name = "projects", url = "projects", trailing_slash = true },
+    { name = "blog", url = "blog", trailing_slash = true },
     { name = "experience", url = "experience", trailing_slash = true },
     { name = "about", url = "about", trailing_slash = true },
     { name = "resume", url = "murad_baghirli_resume.pdf", trailing_slash = false },
