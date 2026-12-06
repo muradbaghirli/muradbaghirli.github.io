@@ -1,0 +1,787 @@
+/* Interactive figures for "Why Tree-Ring hides its watermark in Fourier space".
+   Vanilla JS, no dependencies. Everything is computed live in the browser.
+
+   Widgets (mounted on <div class="tr-widget" data-widget="...">):
+     fourier-basics  rotate / low-pass a photo and watch its spectrum
+     embed           noise -> FFT -> write a Rings / Rand / Zeros key -> inverse FFT
+     attack-lab      the same attack against Tree-Ring and DwtDct, side by side
+
+   Tree-Ring follows the official implementation (github.com/YuxinWenRick/tree-ring-watermark):
+   64x64 latent, fftshift(fft2(x)), circular mask of radius r at the centre, ring values taken
+   from the FFT of a Gaussian, watermarked noise = real(ifft2(...)).
+   Simulation: there is no diffusion model here. The attack is applied to the watermarked noise
+   directly, i.e. we assume DDIM inversion recovers the noise perfectly. Image-scale attacks
+   (JPEG, blur, pixel noise) are applied at 8x resolution, like Stable Diffusion's VAE.
+
+   DwtDct is a re-implementation of invisible-watermark's "dwtDct" (github.com/ShieldMnt/invisible-watermark):
+   YUV, U and V channels, 1-level Haar DWT, 4x4 DCT blocks on the approximation band, the
+   largest AC coefficient quantised with step 36 to carry one bit; 32-bit message repeated. */
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------------- utils */
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gaussian(seed) {
+    var r = mulberry32(seed), spare = null;
+    return function () {
+      if (spare !== null) { var s = spare; spare = null; return s; }
+      var u = 0; while (u === 0) u = r();
+      var v = r(), m = Math.sqrt(-2 * Math.log(u));
+      spare = m * Math.sin(2 * Math.PI * v);
+      return m * Math.cos(2 * Math.PI * v);
+    };
+  }
+  function randn(n, seed) {
+    var g = gaussian(seed), a = new Float64Array(n);
+    for (var i = 0; i < n; i++) a[i] = g();
+    return a;
+  }
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") e.className = attrs[k];
+      else if (k === "text") e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+
+  /* ------------------------------------------------------------------ FFT */
+
+  // In-place radix-2 complex FFT. sign = -1 forward, +1 inverse (unscaled).
+  function fft1d(re, im, sign) {
+    var n = re.length, i, j, k, len;
+    for (i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (len = 2; len <= n; len <<= 1) {
+      var ang = sign * 2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (i = 0; i < n; i += len) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < len / 2; k++) {
+          var a = i + k, b = a + len / 2;
+          var xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi;
+          re[a] += xr; im[a] += xi;
+          var ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+        }
+      }
+    }
+  }
+  // 2D FFT on n x n row-major arrays. Inverse is scaled by 1/n^2 (like torch.fft.ifft2).
+  function fft2d(re, im, n, inverse) {
+    var sign = inverse ? 1 : -1, r = new Float64Array(n), c = new Float64Array(n), x, y;
+    for (y = 0; y < n; y++) {
+      for (x = 0; x < n; x++) { r[x] = re[y * n + x]; c[x] = im[y * n + x]; }
+      fft1d(r, c, sign);
+      for (x = 0; x < n; x++) { re[y * n + x] = r[x]; im[y * n + x] = c[x]; }
+    }
+    for (x = 0; x < n; x++) {
+      for (y = 0; y < n; y++) { r[y] = re[y * n + x]; c[y] = im[y * n + x]; }
+      fft1d(r, c, sign);
+      for (y = 0; y < n; y++) { re[y * n + x] = r[y]; im[y * n + x] = c[y]; }
+    }
+    if (inverse) { var s = 1 / (n * n); for (var i = 0; i < n * n; i++) { re[i] *= s; im[i] *= s; } }
+  }
+  // fftshift for even n (it is its own inverse).
+  function shift(a, n) {
+    var o = new Float64Array(n * n), hn = n / 2;
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++)
+      o[((y + hn) % n) * n + ((x + hn) % n)] = a[y * n + x];
+    return o;
+  }
+  // Real image -> centred spectrum {re, im}.
+  function spectrum(img, n) {
+    var re = Float64Array.from(img), im = new Float64Array(n * n);
+    fft2d(re, im, n, false);
+    return { re: shift(re, n), im: shift(im, n) };
+  }
+  // Centred spectrum -> real part of the image.
+  function inverseReal(sp, n) {
+    var re = shift(sp.re, n), im = shift(sp.im, n);
+    fft2d(re, im, n, true);
+    return re;
+  }
+  // Tree-Ring's circular mask, centred on the zero-frequency value as the paper describes.
+  // (The official circle_mask() flips the y axis, which moves its centre one row up, to
+  // row n/2 - 1. Set TR_DY = -1 to reproduce that; rotated rings then stop lining up.)
+  var TR_DY = 0;
+  function trMask(n, r) {
+    var m = new Uint8Array(n * n), cx = n / 2, cy = n / 2 + TR_DY;
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++)
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r) m[y * n + x] = 1;
+    return m;
+  }
+  function circleMask(n, r) {
+    var m = new Uint8Array(n * n), c = n / 2;
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++)
+      if ((x - c) * (x - c) + (y - c) * (y - c) <= r * r) m[y * n + x] = 1;
+    return m;
+  }
+
+  /* ------------------------------------------------------------- drawing */
+
+  // Draw a scalar n x n field into a canvas, nearest-neighbour upscaled.
+  function drawField(canvas, a, n, lo, hi, opts) {
+    opts = opts || {};
+    var off = document.createElement("canvas"); off.width = n; off.height = n;
+    var ctx = off.getContext("2d"), im = ctx.createImageData(n, n), d = im.data;
+    for (var i = 0; i < n * n; i++) {
+      var v = clamp((a[i] - lo) / (hi - lo || 1), 0, 1);
+      var r, g, b;
+      if (opts.heat) { // dark -> orange -> pale yellow
+        r = 255 * Math.min(1, v * 1.6); g = 255 * clamp(v * 1.3 - 0.35, 0, 1) * 0.9; b = 255 * clamp(v * 2 - 1.4, 0, 1) * 0.7;
+      } else { r = g = b = 255 * v; }
+      d[4 * i] = r; d[4 * i + 1] = g; d[4 * i + 2] = b; d[4 * i + 3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+    var c = canvas.getContext("2d");
+    c.imageSmoothingEnabled = !!opts.smooth;
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.drawImage(off, 0, 0, canvas.width, canvas.height);
+    return c;
+  }
+  function logMag(sp, n) {
+    var o = new Float64Array(n * n);
+    for (var i = 0; i < n * n; i++) o[i] = Math.log1p(Math.hypot(sp.re[i], sp.im[i]));
+    return o;
+  }
+  function range(a) {
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < a.length; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; }
+    return [lo, hi];
+  }
+  function circleOverlay(ctx, canvas, n, r, color, dy) {
+    var s = canvas.width / n, cy = n / 2 + (dy || 0);
+    ctx.save();
+    ctx.strokeStyle = color || "#4dabf7"; ctx.lineWidth = Math.max(1.5, canvas.width / 220);
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.arc((n / 2 + 0.5) * s, (cy + 0.5) * s, (r + 0.5) * s, 0, 2 * Math.PI); ctx.stroke();
+    ctx.restore();
+  }
+  function canvasEl(px, label, cls) {
+    var c = h("canvas", { width: px, height: px, class: "tr-canvas" });
+    return { canvas: c, fig: h("figure", { class: "tr-fig " + (cls || "") }, [c, label ? h("figcaption", { text: label }) : null]) };
+  }
+
+  /* --------------------------------------------------------- resampling */
+
+  // Bilinear sample of a single-channel n x n field; outside -> fill.
+  function sample(a, n, x, y, fill) {
+    var x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    function at(xx, yy) { return xx < 0 || yy < 0 || xx >= n || yy >= n ? fill : a[yy * n + xx]; }
+    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+  }
+  // Rotate by deg around the centre (like torchvision, corners filled).
+  function rotate(a, n, deg, fill) {
+    var o = new Float64Array(n * n), t = -deg * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t), c = (n - 1) / 2;
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var dx = x - c, dy = y - c;
+      o[y * n + x] = sample(a, n, c + cs * dx - sn * dy, c + sn * dx + cs * dy, fill);
+    }
+    return o;
+  }
+  // Like torchvision's RandomResizedCrop(scale=(area, area), ratio=(3/4, 3/4)), the paper's
+  // crop & scale attack: a 3:4 (width:height) crop covering `area` of the image, at a fixed
+  // position (pos = where in the free space it sits), stretched back to n x n.
+  var CROP_RATIO = 0.75, CROP_POS = 0.5;
+  function cropScale(a, n, area) {
+    var hf = Math.min(1, Math.sqrt(area / CROP_RATIO)), wf = hf < 1 ? Math.sqrt(area * CROP_RATIO) : area;
+    var cw = wf * n, ch = hf * n, ox = (n - cw) * CROP_POS, oy = (n - ch) * CROP_POS, o = new Float64Array(n * n);
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++)
+      o[y * n + x] = sample(a, n, ox + (x + 0.5) * cw / n - 0.5, oy + (y + 0.5) * ch / n - 0.5, 0);
+    return o;
+  }
+  // Rotate a periodic n x n field about index (0, 0), the origin of the DFT, with wrap-around.
+  // This rotates its Fourier map exactly about the zero frequency and leaves the phases alone:
+  // the "rotation in pixel space = rotation in Fourier space" property the paper relies on.
+  function rotatePeriodic(a, n, deg) {
+    var o = new Float64Array(n * n), t = -deg * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t), hn = n / 2;
+    function at(xx, yy) { return a[(((yy % n) + n) % n) * n + (((xx % n) + n) % n)]; }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var dx = ((x + hn) % n) - hn, dy = ((y + hn) % n) - hn;
+      var sx = cs * dx - sn * dy, sy = sn * dx + cs * dy, x0 = Math.floor(sx), y0 = Math.floor(sy), fx = sx - x0, fy = sy - y0;
+      o[y * n + x] = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+    }
+    return o;
+  }
+  function gaussKernel(sigma) {
+    var r = Math.max(1, Math.ceil(sigma * 3)), k = new Float64Array(2 * r + 1), s = 0;
+    for (var i = -r; i <= r; i++) { k[i + r] = Math.exp(-i * i / (2 * sigma * sigma)); s += k[i + r]; }
+    for (i = 0; i < k.length; i++) k[i] /= s;
+    return k;
+  }
+  // Separable Gaussian blur with edge clamping.
+  function blur(a, w, hgt, sigma) {
+    if (sigma < 0.05) return Float64Array.from(a);
+    var k = gaussKernel(sigma), r = (k.length - 1) / 2, tmp = new Float64Array(w * hgt), o = new Float64Array(w * hgt), x, y, i, s;
+    for (y = 0; y < hgt; y++) for (x = 0; x < w; x++) {
+      s = 0; for (i = -r; i <= r; i++) s += k[i + r] * a[y * w + clamp(x + i, 0, w - 1)];
+      tmp[y * w + x] = s;
+    }
+    for (y = 0; y < hgt; y++) for (x = 0; x < w; x++) {
+      s = 0; for (i = -r; i <= r; i++) s += k[i + r] * tmp[clamp(y + i, 0, hgt - 1) * w + x];
+      o[y * w + x] = s;
+    }
+    return o;
+  }
+  function upsample(a, n, f) { // bilinear, n -> n*f
+    var m = n * f, o = new Float64Array(m * m);
+    for (var y = 0; y < m; y++) for (var x = 0; x < m; x++)
+      o[y * m + x] = sample(a, n, clamp((x + 0.5) / f - 0.5, 0, n - 1), clamp((y + 0.5) / f - 0.5, 0, n - 1), 0);
+    return o;
+  }
+  function downsample(a, m, f) { // box average, m -> m/f
+    var n = m / f, o = new Float64Array(n * n);
+    for (var y = 0; y < m; y++) for (var x = 0; x < m; x++) o[Math.floor(y / f) * n + Math.floor(x / f)] += a[y * m + x];
+    for (var i = 0; i < n * n; i++) o[i] /= f * f;
+    return o;
+  }
+
+  /* ---------------------------------------------------------- JPEG (real) */
+
+  // Encode RGB planes as a real JPEG with the browser's encoder, then decode.
+  function jpegRoundTrip(planes, w, hgt, q) {
+    var c = document.createElement("canvas"); c.width = w; c.height = hgt;
+    var ctx = c.getContext("2d"), im = ctx.createImageData(w, hgt), d = im.data;
+    for (var i = 0; i < w * hgt; i++) {
+      d[4 * i] = clamp(Math.round(planes[0][i]), 0, 255);
+      d[4 * i + 1] = clamp(Math.round(planes[1][i]), 0, 255);
+      d[4 * i + 2] = clamp(Math.round(planes[2][i]), 0, 255);
+      d[4 * i + 3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+    return new Promise(function (resolve) {
+      c.toBlob(function (blob) {
+        createImageBitmap(blob).then(function (bmp) {
+          ctx.clearRect(0, 0, w, hgt); ctx.drawImage(bmp, 0, 0);
+          var dd = ctx.getImageData(0, 0, w, hgt).data, out = [new Float64Array(w * hgt), new Float64Array(w * hgt), new Float64Array(w * hgt)];
+          for (var j = 0; j < w * hgt; j++) { out[0][j] = dd[4 * j]; out[1][j] = dd[4 * j + 1]; out[2][j] = dd[4 * j + 2]; }
+          resolve(out);
+        });
+      }, "image/jpeg", q / 100);
+    });
+  }
+
+  /* ------------------------------------------------------- p-value math */
+
+  function logGamma(x) { // Lanczos
+    var g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+      -176.61503916999185, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+    x -= 1; var a = c[0], t = x + g + 0.5;
+    for (var i = 1; i < 9; i++) a += c[i] / (x + i);
+    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  }
+  // log of the regularised lower incomplete gamma P(a, x).
+  function logLowerGamma(a, x) {
+    if (x <= 0) return -Infinity;
+    var pre = -x + a * Math.log(x) - logGamma(a);
+    if (x < a + 1) {
+      var term = 1 / a, sum = term;
+      for (var n = 1; n < 2000; n++) { term *= x / (a + n); sum += term; if (term < sum * 1e-15) break; }
+      return Math.log(sum) + pre;
+    }
+    var b = x + 1 - a, c = 1e300, d = 1 / b, hh = d; // Lentz continued fraction for Q
+    for (var i = 1; i < 2000; i++) {
+      var an = -i * (i - a); b += 2;
+      d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+      c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+      d = 1 / d; var del = d * c; hh *= del; if (Math.abs(del - 1) < 1e-15) break;
+    }
+    var q = Math.exp(Math.log(hh) + pre);
+    return Math.log(Math.max(1e-300, 1 - q));
+  }
+  // log CDF of the noncentral chi-square with k dof and noncentrality lam (Poisson mixture).
+  function logNcChi2Cdf(x, k, lam) {
+    var half = lam / 2, jmax = Math.ceil(half + 30 * Math.sqrt(half + 1) + 50), terms = [], best = -Infinity;
+    for (var j = 0; j <= jmax; j++) {
+      var lp = half > 0 ? -half + j * Math.log(half) - logGamma(j + 1) : (j === 0 ? 0 : -Infinity);
+      var t = lp + logLowerGamma(k / 2 + j, x / 2);
+      terms.push(t); if (t > best) best = t;
+    }
+    if (best === -Infinity) return -Infinity;
+    var s = 0; for (j = 0; j < terms.length; j++) s += Math.exp(terms[j] - best);
+    return best + Math.log(s);
+  }
+  function fmtP(logp) {
+    var l10 = logp / Math.LN10;
+    if (l10 > -3) return document.createTextNode("p = " + Math.exp(logp).toFixed(3));
+    var e = Math.max(-300, Math.round(l10));
+    var span = h("span", {}, [(l10 < -300 ? "p < 10" : "p ≈ 10"), h("sup", { text: String(e) })]);
+    return span;
+  }
+
+  /* ----------------------------------------------------------- Tree-Ring */
+
+  var N = 64;                                   // latent side (SD 512 / 8)
+  var LATENT_SEED = 2023, KEY_SEED = 7;
+
+  function makeKey(type, r, seed) {
+    var sp = spectrum(randn(N * N, seed), N), re = sp.re, im = sp.im;
+    if (type === "zeros") return { re: new Float64Array(N * N), im: new Float64Array(N * N) };
+    if (type === "rings") {
+      var kr = new Float64Array(N * N), ki = new Float64Array(N * N);
+      for (var i = r; i >= 1; i--) {               // outermost first, like the official code
+        var m = trMask(N, i), vr = re[i], vi = im[i]; // value at row 0, column i
+        for (var p = 0; p < N * N; p++) if (m[p]) { kr[p] = vr; ki[p] = vi; }
+      }
+      return { re: kr, im: ki };
+    }
+    return { re: re, im: im };                      // rand: random Fourier values
+  }
+  function embedKey(noise, key, mask) {
+    var sp = spectrum(noise, N);
+    for (var p = 0; p < N * N; p++) if (mask[p]) { sp.re[p] = key.re[p]; sp.im[p] = key.im[p]; }
+    return { spec: sp, noise: inverseReal(sp, N) };
+  }
+  // Distance and p-value of a recovered noise against the key (paper Sec. 3).
+  function detect(noise, key, mask) {
+    // As get_p_value() in the official code: sigma is the (unbiased) std of the real and
+    // imaginary parts of the recovered values in the mask, taken together.
+    var sp = spectrum(noise, N), s1 = 0, s2 = 0, d = 0, eta = 0, lam = 0, m = 0, p;
+    for (p = 0; p < N * N; p++) if (mask[p]) { s1 += sp.re[p] + sp.im[p]; s2 += sp.re[p] * sp.re[p] + sp.im[p] * sp.im[p]; m++; }
+    var sigma2 = (s2 - s1 * s1 / (2 * m)) / (2 * m - 1); m = 0;
+    if (!(sigma2 > 1e-9)) sigma2 = NaN;             // an all-black image: nothing to measure
+    for (p = 0; p < N * N; p++) if (mask[p]) {
+      var dr = key.re[p] - sp.re[p], di = key.im[p] - sp.im[p];
+      d += Math.hypot(dr, di);
+      eta += (dr * dr + di * di) / sigma2;
+      lam += (key.re[p] * key.re[p] + key.im[p] * key.im[p]) / sigma2;
+      m++;
+    }
+    return { spec: sp, dist: d / m, logp: isNaN(sigma2) ? 0 : logNcChi2Cdf(eta, 2 * m, lam) };
+  }
+
+  /* -------------------------------------------------------------- DwtDct */
+
+  var SCALE = 36, BITS = 32;
+  var C4 = (function () { // orthonormal 4x4 DCT-II matrix
+    var m = [];
+    for (var k = 0; k < 4; k++) { m.push([]); for (var n = 0; n < 4; n++) m[k].push((k === 0 ? Math.sqrt(0.25) : Math.sqrt(0.5)) * Math.cos(Math.PI * (2 * n + 1) * k / 8)); }
+    return m;
+  })();
+  function dct4(b, inv) { // b: 16 values row-major; returns new array
+    var t = new Float64Array(16), o = new Float64Array(16), i, j, k;
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var s = 0; for (k = 0; k < 4; k++) s += (inv ? C4[k][i] : C4[i][k]) * b[k * 4 + j]; t[i * 4 + j] = s; }
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { s = 0; for (k = 0; k < 4; k++) s += t[i * 4 + k] * (inv ? C4[k][j] : C4[j][k]); o[i * 4 + j] = s; }
+    return o;
+  }
+  function toYUV(p) { // OpenCV BGR2YUV conventions
+    var n = p[0].length, Y = new Float64Array(n), U = new Float64Array(n), V = new Float64Array(n);
+    for (var i = 0; i < n; i++) {
+      var y = 0.299 * p[0][i] + 0.587 * p[1][i] + 0.114 * p[2][i];
+      Y[i] = y; U[i] = 0.492 * (p[2][i] - y) + 128; V[i] = 0.877 * (p[0][i] - y) + 128;
+    }
+    return [Y, U, V];
+  }
+  function fromYUV(q) {
+    var n = q[0].length, R = new Float64Array(n), G = new Float64Array(n), B = new Float64Array(n);
+    for (var i = 0; i < n; i++) {
+      var y = q[0][i], b = y + (q[1][i] - 128) / 0.492, r = y + (q[2][i] - 128) / 0.877;
+      R[i] = r; B[i] = b; G[i] = (y - 0.299 * r - 0.114 * b) / 0.587;
+    }
+    return [R, G, B];
+  }
+  function haar(a, w) { // -> {A,H,V,D} each (w/2)^2 (pywt conventions)
+    var m = w / 2, A = new Float64Array(m * m), H = new Float64Array(m * m), V = new Float64Array(m * m), D = new Float64Array(m * m);
+    for (var y = 0; y < m; y++) for (var x = 0; x < m; x++) {
+      var p = a[2 * y * w + 2 * x], q = a[2 * y * w + 2 * x + 1], r = a[(2 * y + 1) * w + 2 * x], s = a[(2 * y + 1) * w + 2 * x + 1], i = y * m + x;
+      A[i] = (p + q + r + s) / 2; H[i] = (p + q - r - s) / 2; V[i] = (p - q + r - s) / 2; D[i] = (p - q - r + s) / 2;
+    }
+    return { A: A, H: H, V: V, D: D };
+  }
+  function ihaar(c, w) {
+    var m = w / 2, o = new Float64Array(w * w);
+    for (var y = 0; y < m; y++) for (var x = 0; x < m; x++) {
+      var i = y * m + x, A = c.A[i], H = c.H[i], V = c.V[i], D = c.D[i];
+      o[2 * y * w + 2 * x] = (A + H + V + D) / 2; o[2 * y * w + 2 * x + 1] = (A + H - V - D) / 2;
+      o[(2 * y + 1) * w + 2 * x] = (A - H + V - D) / 2; o[(2 * y + 1) * w + 2 * x + 1] = (A - H - V + D) / 2;
+    }
+    return o;
+  }
+  // Visit every 4x4 block of the approximation band in order; fn(block16, bitIndex) may return a new block.
+  function eachBlock(A, m, fn) {
+    var num = 0, b = new Float64Array(16);
+    for (var by = 0; by < m / 4; by++) for (var bx = 0; bx < m / 4; bx++) {
+      for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) b[i * 4 + j] = A[(by * 4 + i) * m + bx * 4 + j];
+      var nb = fn(dct4(b, false), num % BITS);
+      if (nb) { var px = dct4(nb, true); for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) A[(by * 4 + i) * m + bx * 4 + j] = px[i * 4 + j]; }
+      num++;
+    }
+  }
+  function maxAC(d) { var pos = 1; for (var i = 2; i < 16; i++) if (Math.abs(d[i]) > Math.abs(d[pos])) pos = i; return pos; }
+  function dwtDctEncode(rgb, w, bits) {
+    var yuv = toYUV(rgb);
+    [1, 2].forEach(function (ch) {
+      var c = haar(yuv[ch], w);
+      eachBlock(c.A, w / 2, function (d, bi) {
+        var pos = maxAC(d), v = d[pos], s = v >= 0 ? 1 : -1;
+        d[pos] = s * (Math.floor(Math.abs(v) / SCALE) + 0.25 + 0.5 * bits[bi]) * SCALE;
+        return d;
+      });
+      yuv[ch] = ihaar(c, w);
+    });
+    var out = fromYUV(yuv);
+    out.forEach(function (pl) { for (var i = 0; i < pl.length; i++) pl[i] = clamp(Math.round(pl[i]), 0, 255); });
+    return out;
+  }
+  function dwtDctDecode(rgb, w) {
+    var yuv = toYUV(rgb), sum = new Float64Array(BITS), cnt = new Float64Array(BITS);
+    [1, 2].forEach(function (ch) {
+      var c = haar(yuv[ch], w);
+      eachBlock(c.A, w / 2, function (d, bi) {
+        sum[bi] += (Math.abs(d[maxAC(d)]) % SCALE) > 0.5 * SCALE ? 1 : 0; cnt[bi]++;
+        return null;
+      });
+    });
+    // Each bit is a majority vote over all the blocks that carry it (256 here).
+    var out = [], frac = []; for (var i = 0; i < BITS; i++) { frac.push(sum[i] / cnt[i]); out.push(frac[i] > 0.5 ? 1 : 0); }
+    out.frac = frac;                                 // share of blocks that voted 1, per bit
+    return out;
+  }
+
+  /* ------------------------------------------------------- shared image */
+
+  var IMG = 512;
+  var photoPromise = null;
+  function loadPhoto(src) {
+    if (photoPromise) return photoPromise;
+    photoPromise = new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas"); c.width = IMG; c.height = IMG;
+        var ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, IMG, IMG);
+        var d = ctx.getImageData(0, 0, IMG, IMG).data, p = [new Float64Array(IMG * IMG), new Float64Array(IMG * IMG), new Float64Array(IMG * IMG)];
+        for (var i = 0; i < IMG * IMG; i++) { p[0][i] = d[4 * i]; p[1][i] = d[4 * i + 1]; p[2][i] = d[4 * i + 2]; }
+        resolve(p);
+      };
+      img.onerror = reject;
+      img.src = src;
+    });
+    return photoPromise;
+  }
+  function luminance(p) {
+    var n = p[0].length, o = new Float64Array(n);
+    for (var i = 0; i < n; i++) o[i] = 0.299 * p[0][i] + 0.587 * p[1][i] + 0.114 * p[2][i];
+    return o;
+  }
+  function drawRGB(canvas, p, w) {
+    var off = document.createElement("canvas"); off.width = w; off.height = w;
+    var ctx = off.getContext("2d"), im = ctx.createImageData(w, w), d = im.data;
+    for (var i = 0; i < w * w; i++) { d[4 * i] = p[0][i]; d[4 * i + 1] = p[1][i]; d[4 * i + 2] = p[2][i]; d[4 * i + 3] = 255; }
+    ctx.putImageData(im, 0, 0);
+    var c = canvas.getContext("2d"); c.imageSmoothingEnabled = true; c.drawImage(off, 0, 0, canvas.width, canvas.height);
+  }
+
+  function slider(label, min, max, step, value, fmt) {
+    var input = h("input", { type: "range", min: min, max: max, step: step, value: value });
+    var out = h("output", { class: "tr-val" });
+    var wrap = h("label", { class: "tr-slider" }, [h("span", { class: "tr-slider-label", text: label }), input, out]);
+    function show() { out.textContent = fmt ? fmt(+input.value) : input.value; }
+    input.addEventListener("input", show); show();
+    return { el: wrap, input: input, set: function (v) { input.value = v; show(); }, get: function () { return +input.value; }, label: wrap.firstChild };
+  }
+  function chips(options, value, onChange) {
+    var row = h("div", { class: "tr-chips", role: "radiogroup" }), btns = {};
+    options.forEach(function (o) {
+      var b = h("button", { type: "button", class: "tr-chip", role: "radio", text: o.label });
+      b.addEventListener("click", function () { set(o.value); onChange(o.value); });
+      btns[o.value] = b; row.appendChild(b);
+    });
+    function set(v) { for (var k in btns) { btns[k].classList.toggle("on", k === v); btns[k].setAttribute("aria-checked", k === v ? "true" : "false"); } }
+    set(value);
+    return { el: row, set: set };
+  }
+  // Coalesce rapid slider events into one render per frame; async renders drop stale results.
+  function scheduler(fn) {
+    var pending = false, token = 0;
+    return function () {
+      if (pending) return; pending = true;
+      requestAnimationFrame(function () { pending = false; token++; fn(token, function () { return token; }); });
+    };
+  }
+
+  /* ===================================================== widget: basics */
+
+  function widgetBasics(root) {
+    var n = 128, src = root.getAttribute("data-photo");
+    var a = canvasEl(256, "image"), b = canvasEl(256, "its Fourier map (log brightness)");
+    var rot = slider("rotate", 0, 180, 1, 0, function (v) { return v + "°"; });
+    var rad = slider("keep frequencies within radius", 1, 64, 1, 64, function (v) { return v >= 64 ? "all" : v; });
+    var mode = "low";
+    var modeChips = chips([{ value: "low", label: "keep the centre (low-pass)" }, { value: "high", label: "remove the centre (high-pass)" }], mode, function (v) { mode = v; draw(); });
+    root.appendChild(h("div", { class: "tr-row tr-two" }, [a.fig, b.fig]));
+    root.appendChild(h("div", { class: "tr-controls" }, [rot.el, rad.el, modeChips.el]));
+    var base = null;
+    function draw() {
+      if (!base) return;
+      var img = rotate(base, n, rot.get(), 0), r = rad.get();
+      var sp = spectrum(img, n), mag = logMag(sp, n), rg = range(mag);
+      if (r < 64) {
+        var m = circleMask(n, r), f = { re: Float64Array.from(sp.re), im: Float64Array.from(sp.im) };
+        for (var p = 0; p < n * n; p++) if ((mode === "low") !== !!m[p]) { f.re[p] = 0; f.im[p] = 0; }
+        img = inverseReal(f, n);
+        if (mode === "high") for (p = 0; p < n * n; p++) img[p] += 128; // centre removed: show around mid-grey
+      }
+      drawField(a.canvas, img, n, 0, 255, { smooth: true });
+      var ctx = drawField(b.canvas, mag, n, rg[0] + 0.25 * (rg[1] - rg[0]), rg[1]);
+      if (r < 64) circleOverlay(ctx, b.canvas, n, r);
+    }
+    [rot, rad].forEach(function (s) { s.input.addEventListener("input", draw); });
+    loadPhoto(src).then(function (p) {
+      // Downscale to 128 and fade the corners so rotation does not add edge artefacts.
+      var lum = downsample(luminance(p), IMG, IMG / n), c = (n - 1) / 2;
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+        var rr = Math.hypot(x - c, y - c) / (n / 2), w = clamp((1 - rr) / 0.12, 0, 1);
+        lum[y * n + x] = lum[y * n + x] * w;
+      }
+      base = lum; draw();
+    });
+  }
+
+  /* ====================================================== widget: embed */
+
+  function widgetEmbed(root) {
+    var type = "rings", r = 10, keySeed = KEY_SEED, noise = randn(N * N, LATENT_SEED);
+    var p1 = canvasEl(220, "1 · starting noise"), p2 = canvasEl(220, "2 · its Fourier map"),
+        p3 = canvasEl(220, "3 · key written in the circle"), p4 = canvasEl(220, "4 · watermarked noise (inverse FFT)");
+    var typeChips = chips([{ value: "rings", label: "Rings" }, { value: "rand", label: "Rand" }, { value: "zeros", label: "Zeros" }], type, function (v) { type = v; draw(); });
+    var rad = slider("circle radius r", 3, 16, 1, r, function (v) { return v + "  (" + countMask(v) + " of 4096 values)"; });
+    var reseed = h("button", { type: "button", class: "tr-btn", text: "new key" });
+    var stats = h("p", { class: "tr-stats" });
+    root.appendChild(h("div", { class: "tr-row tr-four" }, [p1.fig, p2.fig, p3.fig, p4.fig]));
+    root.appendChild(h("div", { class: "tr-controls" }, [typeChips.el, rad.el, reseed]));
+    root.appendChild(stats);
+    function countMask(rr) { var m = trMask(N, rr), c = 0; for (var i = 0; i < m.length; i++) c += m[i]; return c; }
+    function std(a) { var s = 0, q = 0; for (var i = 0; i < a.length; i++) { s += a[i]; q += a[i] * a[i]; } s /= a.length; return Math.sqrt(q / a.length - s * s); }
+    function draw() {
+      r = rad.get();
+      var mask = trMask(N, r), key = makeKey(type, r, keySeed), w = embedKey(noise, key, mask);
+      var sp = spectrum(noise, N), m0 = logMag(sp, N), m1 = logMag(w.spec, N), rg = range(m0);
+      drawField(p1.canvas, noise, N, -3, 3);
+      var c2 = drawField(p2.canvas, m0, N, rg[0], rg[1] + 0.5, { heat: true }); circleOverlay(c2, p2.canvas, N, r, null, TR_DY);
+      var c3 = drawField(p3.canvas, m1, N, rg[0], rg[1] + 0.5, { heat: true }); circleOverlay(c3, p3.canvas, N, r, null, TR_DY);
+      drawField(p4.canvas, w.noise, N, -3, 3);
+      stats.textContent = "Standard deviation of the noise: " + std(noise).toFixed(3) + " before, " + std(w.noise).toFixed(3) + " after. " +
+        (type === "zeros" ? "Zeros removes energy, so the noise drifts away from a normal Gaussian sample." : "Same statistics, so the model sees what looks like ordinary noise.");
+    }
+    rad.input.addEventListener("input", draw);
+    reseed.addEventListener("click", function () { keySeed = (keySeed * 7919 + 13) % 100000; draw(); });
+    draw();
+  }
+
+  /* ================================================= widget: attack lab */
+
+  var ATTACKS = {
+    rotation: { label: "Rotation", min: 0, max: 180, step: 1, value: 75, paper: 75, unit: function (v) { return v + "°"; },
+      fourier: "Rotating an image rotates its Fourier map by the same angle. Rings look the same at every angle; a random pattern does not." },
+    jpeg: { label: "JPEG", min: 0, max: 95, step: 1, value: 75, paper: 75, unit: function (v) { return "quality " + (100 - v); },
+      fourier: "JPEG throws away fine detail first, which lives in the outer part of the Fourier map. The key sits at the centre." },
+    crop: { label: "Crop & scale", min: 0, max: 0.7, step: 0.01, value: 0.25, paper: 0.25, unit: function (v) { return "keep " + Math.round((1 - v) * 100) + "% (3:4 crop)"; },
+      fourier: "Cropping and stretching back zooms the image in, which squeezes the Fourier map towards the centre, so each ring's value slides onto a smaller ring. Bit-grid watermarks lose their alignment entirely." },
+    blur: { label: "Blur", min: 0, max: 8, step: 0.25, value: 4, paper: 4, unit: function (v) { return "radius " + v + " px"; },
+      fourier: "Blur fades the outer, high-frequency part of the map. The low-frequency centre, where the key lives, is barely touched." },
+    noise: { label: "Noise", min: 0, max: 0.4, step: 0.01, value: 0.1, paper: 0.1, unit: function (v) { return "σ = " + v.toFixed(2); },
+      fourier: "Pixel noise spreads evenly over every frequency, so it only adds a little error to each key value." },
+    bright: { label: "Brightness", min: 0, max: 7, step: 0.05, value: 1.5, paper: function () { return Math.round(Math.random() * 140) / 20; }, unit: function (v) { return "×" + v.toFixed(2); },
+      fourier: "Brightness multiplies every pixel, so every Fourier value is scaled by the same factor. The rings keep their shape and the p-value accounts for the noise's overall scale. DwtDct's bits live in exact value slots, which scaling (and clipping at white) moves." }
+  };
+  var PAPER_NOTE = { rotation: "75°", jpeg: "quality 25", crop: "75%", blur: "radius 4", noise: "σ = 0.1", bright: "random ×0–7" };
+
+  function widgetAttackLab(root) {
+    var src = root.getAttribute("data-photo"), attack = "rotation", keyType = "rings", R = 10;
+    var mask = trMask(N, R), noise = randn(N * N, LATENT_SEED);
+    var keys = { rings: makeKey("rings", R, KEY_SEED), rand: makeKey("rand", R, KEY_SEED) };
+    var wm = { rings: embedKey(noise, keys.rings, mask).noise, rand: embedKey(noise, keys.rand, mask).noise };
+    var bits = (function () { var r = mulberry32(42), b = []; for (var i = 0; i < BITS; i++) b.push(r() < 0.5 ? 0 : 1); return b; })();
+    var pixNoise = [randn(IMG * IMG, 11), randn(IMG * IMG, 12), randn(IMG * IMG, 13)];
+    var latPix = randn(IMG * IMG, 14);
+    var photo = null, marked = null;
+
+    // Controls
+    var attackChips = chips(Object.keys(ATTACKS).map(function (k) { return { value: k, label: ATTACKS[k].label }; }), attack, function (v) { attack = v; resetSlider(); run(); });
+    var strength = slider("strength", 0, 1, 0.01, 0, null);
+    var paperBtn = h("button", { type: "button", class: "tr-btn tr-paper" });
+    var keyChips = chips([{ value: "rings", label: "Tree-Ring key: Rings" }, { value: "rand", label: "Rand" }], keyType, function (v) { keyType = v; run(); });
+    var caption = h("p", { class: "tr-caption" });
+
+    // Panels
+    var img = canvasEl(300, "attacked image (what DwtDct has to read)");
+    var lat = canvasEl(150, "recovered noise"), spec = canvasEl(150, "its Fourier map");
+    var zKey = canvasEl(96, "key", "tr-small"), zRec = canvasEl(96, "recovered", "tr-small"), zDiff = canvasEl(96, "difference", "tr-small");
+    var trMetrics = h("div", { class: "tr-metrics" }), dwMetrics = h("div", { class: "tr-metrics" });
+    var grid = h("div", { class: "tr-bits" });
+    var cells = []; for (var i = 0; i < BITS; i++) { var c = h("span", { class: "tr-bit" }); cells.push(c); grid.appendChild(c); }
+
+    var trCard = h("section", { class: "tr-card" }, [
+      h("h4", { text: "Tree-Ring (key in Fourier space)" }),
+      h("div", { class: "tr-row tr-two" }, [lat.fig, spec.fig]),
+      h("div", { class: "tr-row tr-three" }, [zKey.fig, zRec.fig, zDiff.fig]),
+      trMetrics
+    ]);
+    var dwCard = h("section", { class: "tr-card" }, [
+      h("h4", { text: "DwtDct (bits in pixel blocks)" }),
+      img.fig,
+      h("p", { class: "tr-sub", text: "32 hidden bits, read back (red = flipped; bar = share of blocks voting for the right bit)" }),
+      grid, dwMetrics
+    ]);
+    root.appendChild(h("div", { class: "tr-controls" }, [attackChips.el, h("div", { class: "tr-strength" }, [strength.el, paperBtn]), keyChips.el]));
+    root.appendChild(caption);
+    root.appendChild(h("div", { class: "tr-row tr-lab" }, [trCard, dwCard]));
+    var foot = h("p", { class: "tr-foot" });
+    root.appendChild(foot);
+
+    function resetSlider() {
+      var A = ATTACKS[attack];
+      strength.input.min = A.min; strength.input.max = A.max; strength.input.step = A.step;
+      strength.set(A.value);
+      strength.label.textContent = A.label;
+      paperBtn.textContent = "paper: " + PAPER_NOTE[attack];
+      caption.textContent = A.fourier;
+      strength.input.dispatchEvent(new Event("input"));
+    }
+    function fmtStrength() { return ATTACKS[attack].unit(strength.get()); }
+    strength.input.addEventListener("input", function () { strength.el.querySelector("output").textContent = fmtStrength(); run(); });
+    paperBtn.addEventListener("click", function () { var pv = ATTACKS[attack].paper; strength.set(typeof pv === "function" ? pv() : pv); strength.el.querySelector("output").textContent = fmtStrength(); run(); });
+
+    // Attacks on the 64x64 noise (simulated recovery).
+    function attackNoise(x, s) {
+      var F = 8, m = N * F;
+      switch (attack) {
+        case "rotation": return Promise.resolve(rotatePeriodic(x, N, s));
+        case "crop": return Promise.resolve(cropScale(x, N, 1 - s));
+        case "blur": return Promise.resolve(downsample(blur(upsample(x, N, F), m, m, s), m, F));
+        case "noise": {
+          var up = upsample(x, N, F); // the noise image is shown as v = 0.5 + x/6 in [0, 1]
+          for (var i = 0; i < m * m; i++) up[i] += 6 * s * latPix[i];
+          return Promise.resolve(downsample(up, m, F));
+        }
+        case "bright": { // ColorJitter multiplies pixels by s; modelled as scaling the recovered noise,
+          // so every Fourier value scales by s. (How far the real pipeline also moves the
+          // zero-frequency value depends on the VAE, so that part is left out.)
+          var o = new Float64Array(x.length); for (var j = 0; j < o.length; j++) o[j] = s * x[j];
+          return Promise.resolve(o);
+        }
+        case "jpeg": {
+          var u = upsample(x, N, F), g = new Float64Array(m * m);
+          for (var k = 0; k < m * m; k++) g[k] = clamp(128 + 255 * u[k] / 6, 0, 255);
+          return jpegRoundTrip([g, g, g], m, m, 100 - s).then(function (pl) {
+            var back = new Float64Array(m * m); for (var q = 0; q < m * m; q++) back[q] = (pl[1][q] - 128) * 6 / 255;
+            return downsample(back, m, F);
+          });
+        }
+      }
+    }
+    // The same attack on the RGB photo.
+    function attackImage(p, s) {
+      function each(fn) { return p.map(fn); }
+      switch (attack) {
+        case "rotation": return Promise.resolve(each(function (pl) { return rotate(pl, IMG, s, 0); }));
+        case "crop": return Promise.resolve(each(function (pl) { return cropScale(pl, IMG, 1 - s); }));
+        case "blur": return Promise.resolve(each(function (pl) { return blur(pl, IMG, IMG, s); }));
+        case "noise": return Promise.resolve(p.map(function (pl, ci) { var o = new Float64Array(pl.length); for (var i = 0; i < pl.length; i++) o[i] = clamp(pl[i] + 255 * s * pixNoise[ci][i], 0, 255); return o; }));
+        case "bright": return Promise.resolve(each(function (pl) { var o = new Float64Array(pl.length); for (var i = 0; i < pl.length; i++) o[i] = clamp(pl[i] * s, 0, 255); return o; }));
+        case "jpeg": return jpegRoundTrip(p, IMG, IMG, 100 - s);
+      }
+    }
+    function zoom(canvas, sp, rr) {
+      var w = 2 * rr + 3, c0 = N / 2 - rr - 1, r0 = c0 + TR_DY, z = new Float64Array(w * w);
+      for (var y = 0; y < w; y++) for (var x = 0; x < w; x++) {
+        var p = (r0 + y) * N + (c0 + x); z[y * w + x] = mask[p] ? sp(p) : NaN;
+      }
+      var off = new Float64Array(w * w), lo = Infinity, hi = -Infinity;
+      for (var i = 0; i < w * w; i++) { off[i] = isNaN(z[i]) ? 0 : z[i]; if (!isNaN(z[i])) { lo = Math.min(lo, z[i]); hi = Math.max(hi, z[i]); } }
+      return { w: w, a: off, lo: lo, hi: hi };
+    }
+
+    var schedule = scheduler(function (token, current) {
+      var s = strength.get(), key = keys[keyType], done = 0;
+      root.dataset.busy = "1";
+      function finished() { if (++done === 2 && token === current()) delete root.dataset.busy; }
+      // Tree-Ring
+      attackNoise(wm[keyType], s).then(function (x) {
+        if (token !== current()) return;
+        var det = detect(x, key, mask), mag = logMag(det.spec, N), rg = range(logMag(spectrum(noise, N), N));
+        drawField(lat.canvas, x, N, -3, 3);
+        var cx = drawField(spec.canvas, mag, N, rg[0], rg[1] + 0.5, { heat: true }); circleOverlay(cx, spec.canvas, N, R, null, TR_DY);
+        var kz = zoom(null, function (p) { return Math.hypot(key.re[p], key.im[p]); }, R);
+        var rz = zoom(null, function (p) { return Math.hypot(det.spec.re[p], det.spec.im[p]); }, R);
+        var dz = zoom(null, function (p) { return Math.hypot(key.re[p] - det.spec.re[p], key.im[p] - det.spec.im[p]); }, R);
+        // One fixed colour scale, set by the key alone, so the key always looks the same and
+        // recovered values that grow past it (e.g. brighter images) show up saturated.
+        var hi = kz.hi;
+        drawField(zKey.canvas, kz.a, kz.w, 0, hi, { heat: true });
+        drawField(zRec.canvas, rz.a, rz.w, 0, hi, { heat: true });
+        drawField(zDiff.canvas, dz.a, dz.w, 0, hi, { heat: true });
+        var ok = det.logp < Math.log(0.01);
+        trMetrics.replaceChildren(
+          h("span", { class: "tr-metric", text: "distance " + det.dist.toFixed(1) }),
+          h("span", { class: "tr-metric" }, [fmtP(det.logp)]),
+          h("span", { class: "tr-verdict " + (ok ? "yes" : "no"), text: ok ? "watermark found" : "not detected" }));
+        finished();
+      });
+      // DwtDct
+      if (!marked) { done++; return; }
+      attackImage(marked, s).then(function (p) {
+        if (token !== current()) return;
+        drawRGB(img.canvas, p, IMG);
+        var got = dwtDctDecode(p, IMG), right = 0, agree = 0;
+        for (var i = 0; i < BITS; i++) {
+          var good = got[i] === bits[i], a = bits[i] ? got.frac[i] : 1 - got.frac[i]; // share of votes for the true bit
+          right += good; agree += a;
+          cells[i].className = "tr-bit " + (good ? "ok" : "bad");
+          cells[i].replaceChildren(String(got[i]), h("span", { class: "tr-bit-bar" }));
+          cells[i].lastChild.style.width = Math.round(100 * a) + "%";
+          cells[i].title = Math.round(100 * a) + "% of blocks voted for the hidden bit";
+        }
+        // 24 of 32 would be ~0.35% likely if wrong bits were random coin flips. They aren't: a
+        // broken DwtDct reads (almost) all 0s or all 1s, which scores 16 on this balanced message.
+        var ok = right >= 24;
+        dwMetrics.replaceChildren(
+          h("span", { class: "tr-metric", text: right + " / 32 bits correct" }),
+          h("span", { class: "tr-metric", text: "votes " + Math.round(100 * agree / BITS) + "%" }),
+          h("span", { class: "tr-verdict " + (ok ? "yes" : "no"), text: ok ? "watermark found" : "not detected" }));
+        finished();
+      });
+    });
+    function run() { schedule(); }
+
+    resetSlider();
+    loadPhoto(src).then(function (p) {
+      photo = p; marked = dwtDctEncode(p, IMG, bits); run();
+      // Baselines: what an unwatermarked noise sample and the unwatermarked photo score.
+      var clean = detect(randn(N * N, 99), keys.rings, mask), got = dwtDctDecode(photo, IMG), right = 0, ones = 0;
+      for (var i = 0; i < BITS; i++) { right += got[i] === bits[i]; ones += got[i]; }
+      var reads = ones === 0 ? "all 0s" : ones === BITS ? "all 1s" : ones + " ones";
+      foot.replaceChildren("For comparison, without any watermark: a fresh noise sample scores ", fmtP(clean.logp),
+        " against the Rings key, and DwtDct reads the unwatermarked image as " + reads + ", which matches " + right +
+        " of the 32 hidden bits only because half of them are 0. A broken DwtDct watermark collapses the same way.");
+    });
+  }
+
+  /* ---------------------------------------------------------------- mount */
+
+  var WIDGETS = { "fourier-basics": widgetBasics, "embed": widgetEmbed, "attack-lab": widgetAttackLab };
+  function mount() {
+    document.querySelectorAll(".tr-widget[data-widget]").forEach(function (el) {
+      var fn = WIDGETS[el.getAttribute("data-widget")];
+      if (fn && !el.dataset.mounted) { el.dataset.mounted = "1"; el.replaceChildren(); fn(el); }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
