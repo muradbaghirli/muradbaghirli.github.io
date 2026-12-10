@@ -18,4 +18,4 @@ extra:
       when: "2023 – 2025"
 ---
 
-Based in Baltimore, MD. MSE in Computer Science at Johns Hopkins and Graduate Course Assistant for Artificial Intelligence. Previously built [E-QANUN.AI](https://www.e-qanun.ai/), Azerbaijan's national legal search platform, at the National AI Center.
+Based in Baltimore, MD. MSE in Computer Science at Johns Hopkins and Graduate Course Assistant for Artificial Intelligence. Previously built [e-qanun.ai](https://www.e-qanun.ai/), Azerbaijan's national legal search platform, at the National AI Center.

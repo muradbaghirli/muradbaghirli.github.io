@@ -16,7 +16,7 @@ taxonomies:
 extra:
   local_image: "projects/eqanun/feature.png"
   toc: true
-  short_title: "E-QANUN.AI"
+  short_title: "e-qanun.ai"
   kicker: "Search & Retrieval · Production"
   summary: "Azerbaijan's national legal search platform: hybrid retrieval, re-ranking and RAG."
 ---
