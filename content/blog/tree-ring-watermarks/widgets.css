@@ -123,8 +123,10 @@
     font-size: 0.78rem;
     font-family: var(--sans-serif-font);
 }
-.tr-verdict.yes { background: #2f9e4426; color: #2f9e44; }
-.tr-verdict.no { background: #e0313126; color: #e03131; }
+/* Neutral greys plus one accent: the orange of the Fourier heat maps marks what went wrong. */
+.tr-verdict { border: 1px solid transparent; }
+.tr-verdict.yes { background: var(--text-color-high-contrast); color: var(--background-color); }
+.tr-verdict.no { border-color: #e8590c; background: transparent; color: #e8590c; }
 
 .tr-bits {
     display: grid;
@@ -133,24 +135,29 @@
 }
 .tr-bit {
     position: relative;
-    overflow: hidden;
+    isolation: isolate;
     border-radius: 3px;
     padding: 0.15rem 0;
     font-size: 0.75rem;
     font-family: var(--mono-font, monospace);
     text-align: center;
 }
-.tr-bit.ok { background: #2f9e4426; color: #2f9e44; }
-.tr-bit.bad { background: #e0313140; color: #e03131; font-weight: 700; }
-/* Share of blocks that voted for the hidden bit: full = unanimous, under half = flipped. */
-.tr-bit-bar {
+.tr-bit.ok { color: var(--text-color); }
+.tr-hidden .tr-bit { border: 1px solid var(--divider-color); color: var(--meta-color); }
+.tr-hidden .tr-bit::before { display: none; }
+.tr-mono { color: var(--text-color-high-contrast); font-family: var(--mono-font, monospace); }
+.tr-bit.bad { color: #e8590c; font-weight: 700; }
+/* Tile fill fades with the vote: --v = 1 when all blocks agree, 0 at a 50/50 split. */
+.tr-bit::before {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    opacity: 0.7;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
     background: currentColor;
-    height: 3px;
+    content: "";
 }
+.tr-bit.ok::before { opacity: calc(0.05 + 0.17 * var(--v, 1)); }
+.tr-bit.bad::before { opacity: calc(0.08 + 0.3 * var(--v, 1)); }
 
 @media (max-width: 720px) {
     .tr-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }

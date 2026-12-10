@@ -522,9 +522,9 @@
     var n = 128, src = root.getAttribute("data-photo");
     var a = canvasEl(256, "image"), b = canvasEl(256, "its Fourier map (log brightness)");
     var rot = slider("rotate", 0, 180, 1, 0, function (v) { return v + "°"; });
-    var rad = slider("keep frequencies within radius", 1, 64, 1, 64, function (v) { return v >= 64 ? "all" : v; });
+    var rad = slider("circle radius", 1, 64, 1, 64, function (v) { return v >= 64 ? "all (no filter)" : v; });
     var mode = "low";
-    var modeChips = chips([{ value: "low", label: "keep the centre (low-pass)" }, { value: "high", label: "remove the centre (high-pass)" }], mode, function (v) { mode = v; draw(); });
+    var modeChips = chips([{ value: "low", label: "keep inside the circle (low-pass)" }, { value: "high", label: "keep outside the circle (high-pass)" }], mode, function (v) { mode = v; draw(); });
     root.appendChild(h("div", { class: "tr-row tr-two" }, [a.fig, b.fig]));
     root.appendChild(h("div", { class: "tr-controls" }, [rot.el, rad.el, modeChips.el]));
     var base = null;
@@ -537,6 +537,7 @@
         for (var p = 0; p < n * n; p++) if ((mode === "low") !== !!m[p]) { f.re[p] = 0; f.im[p] = 0; }
         img = inverseReal(f, n);
         if (mode === "high") for (p = 0; p < n * n; p++) img[p] += 128; // centre removed: show around mid-grey
+        mag = logMag(f, n);                         // the removed frequencies are zero, so they draw black
       }
       drawField(a.canvas, img, n, 0, 255, { smooth: true });
       var ctx = drawField(b.canvas, mag, n, rg[0] + 0.25 * (rg[1] - rg[0]), rg[1]);
@@ -608,7 +609,13 @@
     var mask = trMask(N, R), noise = randn(N * N, LATENT_SEED);
     var keys = { rings: makeKey("rings", R, KEY_SEED), rand: makeKey("rand", R, KEY_SEED) };
     var wm = { rings: embedKey(noise, keys.rings, mask).noise, rand: embedKey(noise, keys.rand, mask).noise };
-    var bits = (function () { var r = mulberry32(42), b = []; for (var i = 0; i < BITS; i++) b.push(r() < 0.5 ? 0 : 1); return b; })();
+    // The hidden message: 4 ASCII characters = 32 bits, 8 per character, most significant bit first.
+    var MESSAGE = "Baku";
+    var bits = (function () { var b = []; for (var c = 0; c < 4; c++) for (var k = 7; k >= 0; k--) b.push((MESSAGE.charCodeAt(c) >> k) & 1); return b; })();
+    function asText(bs) { // 32 bits -> 4 characters; anything outside printable ASCII shows as "·"
+      var t = ""; for (var c = 0; c < 4; c++) { var v = 0; for (var k = 0; k < 8; k++) v = 2 * v + bs[8 * c + k]; t += v >= 32 && v <= 126 ? String.fromCharCode(v) : "·"; }
+      return t;
+    }
     var pixNoise = [randn(IMG * IMG, 11), randn(IMG * IMG, 12), randn(IMG * IMG, 13)];
     var latPix = randn(IMG * IMG, 14);
     var photo = null, marked = null;
@@ -626,6 +633,8 @@
     var zKey = canvasEl(96, "key", "tr-small"), zRec = canvasEl(96, "recovered", "tr-small"), zDiff = canvasEl(96, "difference", "tr-small");
     var trMetrics = h("div", { class: "tr-metrics" }), dwMetrics = h("div", { class: "tr-metrics" });
     var grid = h("div", { class: "tr-bits" });
+    var hidden = h("div", { class: "tr-bits tr-hidden" });
+    bits.forEach(function (b) { hidden.appendChild(h("span", { class: "tr-bit", text: String(b) })); });
     var cells = []; for (var i = 0; i < BITS; i++) { var c = h("span", { class: "tr-bit" }); cells.push(c); grid.appendChild(c); }
 
     var trCard = h("section", { class: "tr-card" }, [
@@ -637,7 +646,9 @@
     var dwCard = h("section", { class: "tr-card" }, [
       h("h4", { text: "DwtDct (bits in pixel blocks)" }),
       img.fig,
-      h("p", { class: "tr-sub", text: "32 hidden bits, read back (red = flipped; bar = share of blocks voting for the right bit)" }),
+      h("p", { class: "tr-sub" }, ["Hidden message: ", h("strong", { class: "tr-mono", text: "\"" + MESSAGE + "\"" }), ", as 32 bits (8 per character)"]),
+      hidden,
+      h("p", { class: "tr-sub", text: "Read back from the attacked image (orange = flipped; the fainter a tile, the closer its vote to 50/50)" }),
       grid, dwMetrics
     ]);
     root.appendChild(h("div", { class: "tr-controls" }, [attackChips.el, h("div", { class: "tr-strength" }, [strength.el, paperBtn]), keyChips.el]));
@@ -745,14 +756,15 @@
           var good = got[i] === bits[i], a = bits[i] ? got.frac[i] : 1 - got.frac[i]; // share of votes for the true bit
           right += good; agree += a;
           cells[i].className = "tr-bit " + (good ? "ok" : "bad");
-          cells[i].replaceChildren(String(got[i]), h("span", { class: "tr-bit-bar" }));
-          cells[i].lastChild.style.width = Math.round(100 * a) + "%";
+          cells[i].textContent = got[i];
+          cells[i].style.setProperty("--v", Math.abs(2 * a - 1).toFixed(3)); // 1 = unanimous, 0 = 50/50
           cells[i].title = Math.round(100 * a) + "% of blocks voted for the hidden bit";
         }
         // 24 of 32 would be ~0.35% likely if wrong bits were random coin flips. They aren't: a
-        // broken DwtDct reads (almost) all 0s or all 1s, which scores 16 on this balanced message.
+        // broken DwtDct reads (almost) all 0s or all 1s, which scores 17 or 15 on "Baku".
         var ok = right >= 24;
         dwMetrics.replaceChildren(
+          h("span", { class: "tr-metric", text: "reads \"" + asText(got) + "\"" }),
           h("span", { class: "tr-metric", text: right + " / 32 bits correct" }),
           h("span", { class: "tr-metric", text: "votes " + Math.round(100 * agree / BITS) + "%" }),
           h("span", { class: "tr-verdict " + (ok ? "yes" : "no"), text: ok ? "watermark found" : "not detected" }));
@@ -769,8 +781,8 @@
       for (var i = 0; i < BITS; i++) { right += got[i] === bits[i]; ones += got[i]; }
       var reads = ones === 0 ? "all 0s" : ones === BITS ? "all 1s" : ones + " ones";
       foot.replaceChildren("For comparison, without any watermark: a fresh noise sample scores ", fmtP(clean.logp),
-        " against the Rings key, and DwtDct reads the unwatermarked image as " + reads + ", which matches " + right +
-        " of the 32 hidden bits only because half of them are 0. A broken DwtDct watermark collapses the same way.");
+        " against the Rings key, and DwtDct reads the unwatermarked image as " + reads + " (\"" + asText(got) + "\"), which still matches " + right +
+        " of the 32 hidden bits, because about half of them are 0. A broken DwtDct watermark collapses the same way.");
     });
   }
 

@@ -1,0 +1,10 @@
+{#- Blog posts: tabi's normal page, plus the loss-curve reading-progress marker
+    (static/js/loss-curve.js, styles in sass/custom.scss). Used via page_template
+    in content/blog/_index.md, so every post gets it automatically. -#}
+{% extends "page.html" %}
+
+{% block main_content %}
+{{ super() }}
+{%- set hard = page.extra.hard_sections | default(value=[]) -%}
+<script defer src="{{ get_url(path='js/loss-curve.js', trailing_slash=false) | safe }}"{% if hard %} data-hard="{{ hard | join(sep=',') }}"{% endif %}></script>
+{% endblock main_content %}

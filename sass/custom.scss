@@ -418,3 +418,121 @@ pre::before {
     font-size: 1rem;
     font-weight: 500;
 }
+
+// ------------------------------------------------------------------
+// Loss curve (static/js/loss-curve.js): a sideways training-loss curve
+// in the left margin. A dot slides down it as you read, sections are
+// checkpoints, and hover or focus shows the section list. Only on
+// screens wide enough to have a margin.
+// ------------------------------------------------------------------
+.lc-wrap {
+    display: none;
+}
+
+@media (min-width: 72rem) {
+    .lc-wrap {
+        display: block;
+        position: fixed;
+        top: 50%;
+        left: max(1rem, calc(50vw - 24rem - 13rem));
+        z-index: 5;
+        transform: translateY(-50%);
+        opacity: 0;
+        padding: 0.5rem 0.9rem 0.5rem 0.5rem; // also bridges the gap to the list, so hover holds
+        transition: opacity 0.3s;
+        pointer-events: none;
+    }
+    .lc-wrap.lc-on {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .lc-curve {
+        display: block;
+        cursor: pointer;
+        overflow: visible;
+    }
+    .lc-rest,
+    .lc-done {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    // The unread part: the meta colour, faded. (The divider colour vanished on the light background.)
+    .lc-rest {
+        stroke: var(--meta-color);
+        stroke-width: 1.2;
+        stroke-opacity: 0.4;
+    }
+    .lc-done {
+        stroke: var(--text-color-high-contrast);
+        stroke-width: 1.5;
+    }
+    .lc-mark {
+        fill: var(--background-color);
+        stroke: var(--meta-color);
+        stroke-width: 1;
+        stroke-opacity: 0.5;
+    }
+    .lc-mark.lc-past,
+    .lc-mark.lc-now {
+        stroke: var(--meta-color);
+        stroke-opacity: 1;
+    }
+    .lc-dot {
+        fill: #e8590c;
+    }
+
+    .lc-label {
+        margin-top: 0.4rem;
+        color: var(--meta-color);
+        font-size: 0.68rem;
+        font-family: var(--code-font, monospace);
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .lc-wrap.lc-min .lc-label {
+        color: #e8590c;
+    }
+
+    .lc-list {
+        position: absolute;
+        top: 50%;
+        left: 100%;
+        transform: translate(-0.3rem, -50%);
+        visibility: hidden;
+        opacity: 0;
+        margin: 0;
+        border: 1px solid var(--divider-color);
+        border-radius: 0.5rem;
+        background: var(--background-color);
+        padding: 0.5rem 0.75rem;
+        width: max-content;
+        max-width: 18rem;
+        list-style: none;
+        font-size: 0.8rem;
+        line-height: 1.4;
+        transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    }
+    .lc-wrap:hover .lc-list,
+    .lc-wrap:focus-within .lc-list {
+        transform: translate(0, -50%);
+        visibility: visible;
+        opacity: 1;
+    }
+    .lc-list li {
+        margin: 0;
+        padding: 0.15rem 0;
+    }
+    .lc-list a {
+        color: var(--meta-color);
+        text-decoration: none;
+    }
+    .lc-list a:hover {
+        color: var(--text-color-high-contrast);
+    }
+    .lc-list a[aria-current] {
+        color: var(--text-color-high-contrast);
+        font-weight: 600;
+    }
+}
