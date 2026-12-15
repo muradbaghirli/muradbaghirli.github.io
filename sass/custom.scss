@@ -128,10 +128,22 @@ header {
     position: sticky;
     top: 0;
     z-index: 50;
+    font-family: var(--sans-serif-font);
+}
+
+// The blur and tint live on a layer that runs a little past the header and fades
+// out at the bottom, so the bar melts into the page instead of ending on a hard line.
+header::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1.5rem 0;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     background-color: var(--header-bg);
-    font-family: var(--sans-serif-font);
+    pointer-events: none;
+    content: "";
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
 }
 
 .navbar {
@@ -181,6 +193,13 @@ main a:hover {
 
 .nav-links:hover,
 .home-title:hover {
+    color: var(--text-color-high-contrast);
+}
+
+// tabi's hover fills the link with --primary-color and draws the text in --hover-color
+// (the page colour). The fill is removed above, so any theme rule that still sets the text
+// to --hover-color would make it vanish: keep hovered link text in the normal ink.
+.bloglist-content div .bloglist-title a:hover { // same selector as tabi's, so this later rule wins
     color: var(--text-color-high-contrast);
 }
 
@@ -344,11 +363,16 @@ footer {
 }
 
 // ── Refinements ───────────────────────────────────────────────────────────
-// Full-bleed header background while the nav stays in the column.
-header {
-    box-shadow: 0 0 0 100vmax var(--header-bg);
-    clip-path: inset(0 -100vmax);
-    background-color: var(--header-bg);
+// Full-bleed header background while the nav stays in the column: the fading
+// blur layer (header::before, above) spans the whole viewport width.
+header::before {
+    right: auto;
+    left: calc(50% - 50vw);
+    width: 100vw;
+}
+// 100vw includes a classic scrollbar's width; never let that add sideways scroll.
+html {
+    overflow-x: clip;
 }
 
 #banner-container-home #home-banner-text #banner-home-subtitle p,
@@ -425,7 +449,8 @@ pre::before {
 // checkpoints, and hover or focus shows the section list. Only on
 // screens wide enough to have a margin.
 // ------------------------------------------------------------------
-.lc-wrap {
+.lc-wrap,
+.lc-tip {
     display: none;
 }
 
@@ -442,6 +467,14 @@ pre::before {
         transition: opacity 0.3s;
         pointer-events: none;
     }
+    .lc-tip {
+        display: block;
+        margin: 0.6rem 0 0;
+        color: var(--meta-color);
+        font-size: 0.8rem;
+        font-family: var(--code-font, monospace);
+    }
+
     .lc-wrap.lc-on {
         opacity: 1;
         pointer-events: auto;
@@ -481,6 +514,17 @@ pre::before {
     }
     .lc-dot {
         fill: #e8590c;
+    }
+    // Preview of where a click on the curve jumps to.
+    .lc-ghost {
+        fill: none;
+        stroke: #e8590c;
+        stroke-width: 1.2;
+        opacity: 0;
+        transition: opacity 0.15s;
+    }
+    .lc-ghost.lc-show {
+        opacity: 0.7;
     }
 
     .lc-label {

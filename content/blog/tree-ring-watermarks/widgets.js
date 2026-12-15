@@ -135,6 +135,8 @@
 
   /* ------------------------------------------------------------- drawing */
 
+  // matplotlib's YlGnBu_r (YlGnBu reversed): low = dark blue, high = pale yellow.
+  var YLGNBU = [[8, 29, 88], [37, 52, 148], [34, 94, 168], [29, 145, 192], [65, 182, 196], [127, 205, 187], [199, 233, 180], [237, 248, 177], [255, 255, 217]];
   // Draw a scalar n x n field into a canvas, nearest-neighbour upscaled.
   function drawField(canvas, a, n, lo, hi, opts) {
     opts = opts || {};
@@ -143,10 +145,11 @@
     for (var i = 0; i < n * n; i++) {
       var v = clamp((a[i] - lo) / (hi - lo || 1), 0, 1);
       var r, g, b;
-      if (opts.heat) { // dark -> orange -> pale yellow
-        r = 255 * Math.min(1, v * 1.6); g = 255 * clamp(v * 1.3 - 0.35, 0, 1) * 0.9; b = 255 * clamp(v * 2 - 1.4, 0, 1) * 0.7;
+      if (opts.ylgnbu) { // YlGnBu_r: low = dark blue, high = pale yellow (colours matched by eye to the paper's figures)
+        var q = v * (YLGNBU.length - 1), j = Math.min(YLGNBU.length - 2, Math.floor(q)), f = q - j, c0 = YLGNBU[j], c1 = YLGNBU[j + 1];
+        r = c0[0] + (c1[0] - c0[0]) * f; g = c0[1] + (c1[1] - c0[1]) * f; b = c0[2] + (c1[2] - c0[2]) * f;
       } else { r = g = b = 255 * v; }
-      d[4 * i] = r; d[4 * i + 1] = g; d[4 * i + 2] = b; d[4 * i + 3] = 255;
+      d[4 * i] = r; d[4 * i + 1] = g; d[4 * i + 2] = b; d[4 * i + 3] = opts.hide && opts.hide[i] ? 0 : opts.fade && opts.fade[i] ? 50 : 255; // hide: fully transparent
     }
     ctx.putImageData(im, 0, 0);
     var c = canvas.getContext("2d");
@@ -168,7 +171,7 @@
   function circleOverlay(ctx, canvas, n, r, color, dy) {
     var s = canvas.width / n, cy = n / 2 + (dy || 0);
     ctx.save();
-    ctx.strokeStyle = color || "#4dabf7"; ctx.lineWidth = Math.max(1.5, canvas.width / 220);
+    ctx.strokeStyle = color || "#e8590c"; ctx.lineWidth = Math.max(1.5, canvas.width / 220);
     ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.arc((n / 2 + 0.5) * s, (cy + 0.5) * s, (r + 0.5) * s, 0, 2 * Math.PI); ctx.stroke();
     ctx.restore();
@@ -488,13 +491,17 @@
     var c = canvas.getContext("2d"); c.imageSmoothingEnabled = true; c.drawImage(off, 0, 0, canvas.width, canvas.height);
   }
 
+  // A range input drawn as one neuron riding its edge: the thumb is the neuron, and the edge is
+  // solid up to it (--p = position from 0 to 1). It stays a native input for keyboard and screen readers.
   function slider(label, min, max, step, value, fmt) {
     var input = h("input", { type: "range", min: min, max: max, step: step, value: value });
+    var track = h("span", { class: "tr-neuron-track" }, [input]);
     var out = h("output", { class: "tr-val" });
-    var wrap = h("label", { class: "tr-slider" }, [h("span", { class: "tr-slider-label", text: label }), input, out]);
-    function show() { out.textContent = fmt ? fmt(+input.value) : input.value; }
+    var wrap = h("label", { class: "tr-slider" }, [h("span", { class: "tr-slider-label", text: label }), track, out]);
+    function frac(v) { var lo = +input.min, hi = +input.max; return hi > lo ? (v - lo) / (hi - lo) : 0; }
+    function show() { out.textContent = fmt ? fmt(+input.value) : input.value; track.style.setProperty("--p", frac(+input.value).toFixed(4)); }
     input.addEventListener("input", show); show();
-    return { el: wrap, input: input, set: function (v) { input.value = v; show(); }, get: function () { return +input.value; }, label: wrap.firstChild };
+    return { el: wrap, input: input, track: track, frac: frac, set: function (v) { input.value = v; show(); }, get: function () { return +input.value; }, label: wrap.firstChild };
   }
   function chips(options, value, onChange) {
     var row = h("div", { class: "tr-chips", role: "radiogroup" }), btns = {};
@@ -520,38 +527,56 @@
 
   function widgetBasics(root) {
     var n = 128, src = root.getAttribute("data-photo");
-    var a = canvasEl(256, "image"), b = canvasEl(256, "its Fourier map (log brightness)");
+    var a = canvasEl(256, "image (faded to a circle so its edges don't add streaks to the map)"), b = canvasEl(256, "its Fourier map (log magnitude)");
+    b.canvas.classList.add("tr-see-through");
     var rot = slider("rotate", 0, 180, 1, 0, function (v) { return v + "°"; });
-    var rad = slider("circle radius", 1, 64, 1, 64, function (v) { return v >= 64 ? "all (no filter)" : v; });
+    var rad = slider("circle radius", 1, 64, 1, 64, function (v) { return v >= 64 ? "all" : v; });
     var mode = "low";
-    var modeChips = chips([{ value: "low", label: "keep inside the circle (low-pass)" }, { value: "high", label: "keep outside the circle (high-pass)" }], mode, function (v) { mode = v; draw(); });
+    var modeChips = chips([{ value: "low", label: "inside" }, { value: "high", label: "outside" }], mode, function (v) { mode = v; draw(); });
+    modeChips.el.classList.add("tr-seg");
+    modeChips.el.children[0].title = "low-pass filter"; modeChips.el.children[1].title = "high-pass filter";
     root.appendChild(h("div", { class: "tr-row tr-two" }, [a.fig, b.fig]));
-    root.appendChild(h("div", { class: "tr-controls" }, [rot.el, rad.el, modeChips.el]));
-    var base = null;
+    // Controls sit under the panel they act on: rotation under the image, the filter under the map.
+    root.appendChild(h("div", { class: "tr-row tr-two tr-paired" }, [
+      h("div", { class: "tr-group" }, [rot.el]),
+      h("div", { class: "tr-group" }, [rad.el, h("div", { class: "tr-seg-row" }, [h("span", { class: "tr-slider-label", text: "keep" }), modeChips.el, h("span", { class: "tr-slider-label", text: "the circle" })])])
+    ]));
+    var base = null; // three colour planes (R, G, B), n x n each
     function draw() {
       if (!base) return;
-      var img = rotate(base, n, rot.get(), 0), r = rad.get();
-      var sp = spectrum(img, n), mag = logMag(sp, n), rg = range(mag);
+      var deg = rot.get(), r = rad.get();
+      var planes = base.map(function (pl) { return rotate(pl, n, deg, 0); });
+      // The map shows the brightness channel; the same circle filters each colour channel.
+      var mag = logMag(spectrum(luminance(planes), n), n), rg = range(mag), removed = null;
       if (r < 64) {
-        var m = circleMask(n, r), f = { re: Float64Array.from(sp.re), im: Float64Array.from(sp.im) };
-        for (var p = 0; p < n * n; p++) if ((mode === "low") !== !!m[p]) { f.re[p] = 0; f.im[p] = 0; }
-        img = inverseReal(f, n);
-        if (mode === "high") for (p = 0; p < n * n; p++) img[p] += 128; // centre removed: show around mid-grey
-        mag = logMag(f, n);                         // the removed frequencies are zero, so they draw black
+        var m = circleMask(n, r); removed = new Uint8Array(n * n);
+        for (var p = 0; p < n * n; p++) removed[p] = (mode === "low") !== !!m[p] ? 1 : 0;
+        planes = planes.map(function (pl) {
+          var f = spectrum(pl, n);
+          for (var q = 0; q < n * n; q++) if (removed[q]) { f.re[q] = 0; f.im[q] = 0; }
+          var o = inverseReal(f, n);
+          if (mode === "high") for (q = 0; q < n * n; q++) o[q] += 128; // centre removed: show around mid-grey
+          return o;
+        });
       }
-      drawField(a.canvas, img, n, 0, 255, { smooth: true });
-      var ctx = drawField(b.canvas, mag, n, rg[0] + 0.25 * (rg[1] - rg[0]), rg[1]);
+      drawRGB(a.canvas, planes, n);
+      // The removed frequencies are faded out on the map.
+      var ctx = drawField(b.canvas, mag, n, rg[0] + 0.25 * (rg[1] - rg[0]), rg[1], { ylgnbu: true, fade: removed });
       if (r < 64) circleOverlay(ctx, b.canvas, n, r);
     }
     [rot, rad].forEach(function (s) { s.input.addEventListener("input", draw); });
     loadPhoto(src).then(function (p) {
       // Downscale to 128 and fade the corners so rotation does not add edge artefacts.
-      var lum = downsample(luminance(p), IMG, IMG / n), c = (n - 1) / 2;
-      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
-        var rr = Math.hypot(x - c, y - c) / (n / 2), w = clamp((1 - rr) / 0.12, 0, 1);
-        lum[y * n + x] = lum[y * n + x] * w;
-      }
-      base = lum; draw();
+      var c = (n - 1) / 2;
+      base = p.map(function (pl) {
+        var o = downsample(pl, IMG, IMG / n);
+        for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+          var rr = Math.hypot(x - c, y - c) / (n / 2), w = clamp((1 - rr) / 0.12, 0, 1);
+          o[y * n + x] *= w;
+        }
+        return o;
+      });
+      draw();
     });
   }
 
@@ -562,11 +587,16 @@
     var p1 = canvasEl(220, "1 · starting noise"), p2 = canvasEl(220, "2 · its Fourier map"),
         p3 = canvasEl(220, "3 · key written in the circle"), p4 = canvasEl(220, "4 · watermarked noise (inverse FFT)");
     var typeChips = chips([{ value: "rings", label: "Rings" }, { value: "rand", label: "Rand" }, { value: "zeros", label: "Zeros" }], type, function (v) { type = v; draw(); });
-    var rad = slider("circle radius r", 3, 16, 1, r, function (v) { return v + "  (" + countMask(v) + " of 4096 values)"; });
+    var rad = slider("circle radius r", 3, 16, 1, r, function (v) { return v + " · " + countMask(v) + " values"; });
     var reseed = h("button", { type: "button", class: "tr-btn", text: "new key" });
     var stats = h("p", { class: "tr-stats" });
     root.appendChild(h("div", { class: "tr-row tr-four" }, [p1.fig, p2.fig, p3.fig, p4.fig]));
-    root.appendChild(h("div", { class: "tr-controls" }, [typeChips.el, rad.el, reseed]));
+    typeChips.el.classList.add("tr-seg");
+    // Two labelled rows: what goes in the circle (the key), and how big the circle is.
+    root.appendChild(h("div", { class: "tr-form" }, [
+      h("div", { class: "tr-form-row" }, [h("span", { class: "tr-slider-label", text: "key" }), typeChips.el, reseed]),
+      rad.el
+    ]));
     root.appendChild(stats);
     function countMask(rr) { var m = trMask(N, rr), c = 0; for (var i = 0; i < m.length; i++) c += m[i]; return c; }
     function std(a) { var s = 0, q = 0; for (var i = 0; i < a.length; i++) { s += a[i]; q += a[i] * a[i]; } s /= a.length; return Math.sqrt(q / a.length - s * s); }
@@ -574,10 +604,10 @@
       r = rad.get();
       var mask = trMask(N, r), key = makeKey(type, r, keySeed), w = embedKey(noise, key, mask);
       var sp = spectrum(noise, N), m0 = logMag(sp, N), m1 = logMag(w.spec, N), rg = range(m0);
-      drawField(p1.canvas, noise, N, -3, 3);
-      var c2 = drawField(p2.canvas, m0, N, rg[0], rg[1] + 0.5, { heat: true }); circleOverlay(c2, p2.canvas, N, r, null, TR_DY);
-      var c3 = drawField(p3.canvas, m1, N, rg[0], rg[1] + 0.5, { heat: true }); circleOverlay(c3, p3.canvas, N, r, null, TR_DY);
-      drawField(p4.canvas, w.noise, N, -3, 3);
+      drawField(p1.canvas, noise, N, -3, 3, { ylgnbu: true });
+      var c2 = drawField(p2.canvas, m0, N, rg[0], rg[1] + 0.5, { ylgnbu: true }); circleOverlay(c2, p2.canvas, N, r, null, TR_DY);
+      var c3 = drawField(p3.canvas, m1, N, rg[0], rg[1] + 0.5, { ylgnbu: true }); circleOverlay(c3, p3.canvas, N, r, null, TR_DY);
+      drawField(p4.canvas, w.noise, N, -3, 3, { ylgnbu: true });
       stats.textContent = "Standard deviation of the noise: " + std(noise).toFixed(3) + " before, " + std(w.noise).toFixed(3) + " after. " +
         (type === "zeros" ? "Zeros removes energy, so the noise drifts away from a normal Gaussian sample." : "Same statistics, so the model sees what looks like ordinary noise.");
     }
@@ -589,20 +619,19 @@
   /* ================================================= widget: attack lab */
 
   var ATTACKS = {
-    rotation: { label: "Rotation", min: 0, max: 180, step: 1, value: 75, paper: 75, unit: function (v) { return v + "°"; },
+    rotation: { label: "Rotation", min: 0, max: 180, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v + "°"; },
       fourier: "Rotating an image rotates its Fourier map by the same angle. Rings look the same at every angle; a random pattern does not." },
-    jpeg: { label: "JPEG", min: 0, max: 95, step: 1, value: 75, paper: 75, unit: function (v) { return "quality " + (100 - v); },
+    jpeg: { label: "JPEG", min: 0, max: 95, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v === 0 ? "none" : "quality " + (100 - v); },
       fourier: "JPEG throws away fine detail first, which lives in the outer part of the Fourier map. The key sits at the centre." },
-    crop: { label: "Crop & scale", min: 0, max: 0.7, step: 0.01, value: 0.25, paper: 0.25, unit: function (v) { return "keep " + Math.round((1 - v) * 100) + "% (3:4 crop)"; },
+    crop: { label: "Crop & scale", min: 0, max: 0.7, step: 0.01, value: 0, none: 0, paper: 0.25, unit: function (v) { return v === 0 ? "none" : "keep " + Math.round((1 - v) * 100) + "% (3:4 crop)"; },
       fourier: "Cropping and stretching back zooms the image in, which squeezes the Fourier map towards the centre, so each ring's value slides onto a smaller ring. Bit-grid watermarks lose their alignment entirely." },
-    blur: { label: "Blur", min: 0, max: 8, step: 0.25, value: 4, paper: 4, unit: function (v) { return "radius " + v + " px"; },
+    blur: { label: "Blur", min: 0, max: 8, step: 0.25, value: 0, none: 0, paper: 4, unit: function (v) { return "radius " + v + " px"; },
       fourier: "Blur fades the outer, high-frequency part of the map. The low-frequency centre, where the key lives, is barely touched." },
-    noise: { label: "Noise", min: 0, max: 0.4, step: 0.01, value: 0.1, paper: 0.1, unit: function (v) { return "σ = " + v.toFixed(2); },
+    noise: { label: "Noise", min: 0, max: 0.4, step: 0.01, value: 0, none: 0, paper: 0.1, unit: function (v) { return "σ = " + v.toFixed(2); },
       fourier: "Pixel noise spreads evenly over every frequency, so it only adds a little error to each key value." },
-    bright: { label: "Brightness", min: 0, max: 7, step: 0.05, value: 1.5, paper: function () { return Math.round(Math.random() * 140) / 20; }, unit: function (v) { return "×" + v.toFixed(2); },
+    bright: { label: "Brightness", min: 0, max: 7, step: 0.05, value: 1, none: 1, paper: 6, unit: function (v) { return "×" + v.toFixed(2); },
       fourier: "Brightness multiplies every pixel, so every Fourier value is scaled by the same factor. The rings keep their shape and the p-value accounts for the noise's overall scale. DwtDct's bits live in exact value slots, which scaling (and clipping at white) moves." }
   };
-  var PAPER_NOTE = { rotation: "75°", jpeg: "quality 25", crop: "75%", blur: "radius 4", noise: "σ = 0.1", bright: "random ×0–7" };
 
   function widgetAttackLab(root) {
     var src = root.getAttribute("data-photo"), attack = "rotation", keyType = "rings", R = 10;
@@ -623,55 +652,60 @@
     // Controls
     var attackChips = chips(Object.keys(ATTACKS).map(function (k) { return { value: k, label: ATTACKS[k].label }; }), attack, function (v) { attack = v; resetSlider(); run(); });
     var strength = slider("strength", 0, 1, 0.01, 0, null);
-    var paperBtn = h("button", { type: "button", class: "tr-btn tr-paper" });
-    var keyChips = chips([{ value: "rings", label: "Tree-Ring key: Rings" }, { value: "rand", label: "Rand" }], keyType, function (v) { keyType = v; run(); });
+    var paperTick = h("span", { class: "tr-paper-tick", "aria-hidden": "true" }); // the paper's strength, on the edge
+    strength.track.appendChild(paperTick);
+    var keyChips = chips([{ value: "rings", label: "Rings" }, { value: "rand", label: "Rand" }], keyType, function (v) { keyType = v; run(); });
+    keyChips.el.classList.add("tr-seg"); // lives in the Tree-Ring card: it only changes that side
     var caption = h("p", { class: "tr-caption" });
 
     // Panels
     var img = canvasEl(300, "attacked image (what DwtDct has to read)");
-    var lat = canvasEl(150, "recovered noise"), spec = canvasEl(150, "its Fourier map");
-    var zKey = canvasEl(96, "key", "tr-small"), zRec = canvasEl(96, "recovered", "tr-small"), zDiff = canvasEl(96, "difference", "tr-small");
+    var lat = canvasEl(150, "attacked noise"), spec = canvasEl(150, "its Fourier map");
+    var zKey = canvasEl(96, "key", "tr-small"), zRec = canvasEl(96, "attacked", "tr-small"), zDiff = canvasEl(96, "difference", "tr-small");
+    [zKey, zRec, zDiff].forEach(function (z) { z.canvas.classList.add("tr-see-through"); });
     var trMetrics = h("div", { class: "tr-metrics" }), dwMetrics = h("div", { class: "tr-metrics" });
     var grid = h("div", { class: "tr-bits" });
-    var hidden = h("div", { class: "tr-bits tr-hidden" });
-    bits.forEach(function (b) { hidden.appendChild(h("span", { class: "tr-bit", text: String(b) })); });
+    var readText = h("strong", { class: "tr-mono" });
     var cells = []; for (var i = 0; i < BITS; i++) { var c = h("span", { class: "tr-bit" }); cells.push(c); grid.appendChild(c); }
 
     var trCard = h("section", { class: "tr-card" }, [
       h("h4", { text: "Tree-Ring (key in Fourier space)" }),
+      h("div", { class: "tr-seg-row tr-card-pick" }, [h("span", { class: "tr-slider-label", text: "key" }), keyChips.el]),
       h("div", { class: "tr-row tr-two" }, [lat.fig, spec.fig]),
+      h("p", { class: "tr-sub tr-line", text: "inside the circle, zoomed in" }),
       h("div", { class: "tr-row tr-three" }, [zKey.fig, zRec.fig, zDiff.fig]),
       trMetrics
     ]);
     var dwCard = h("section", { class: "tr-card" }, [
       h("h4", { text: "DwtDct (bits in pixel blocks)" }),
-      img.fig,
-      h("p", { class: "tr-sub" }, ["Hidden message: ", h("strong", { class: "tr-mono", text: "\"" + MESSAGE + "\"" }), ", as 32 bits (8 per character)"]),
-      hidden,
-      h("p", { class: "tr-sub", text: "Read back from the attacked image (orange = flipped; the fainter a tile, the closer its vote to 50/50)" }),
-      grid, dwMetrics
+      (img.fig.classList.add("tr-photo"), img.fig),
+      h("p", { class: "tr-sub tr-line" }, ["hidden ", h("strong", { class: "tr-mono", text: "\"" + MESSAGE + "\"" }), " → reads ", readText]),
+      grid,
+      dwMetrics
     ]);
-    root.appendChild(h("div", { class: "tr-controls" }, [attackChips.el, h("div", { class: "tr-strength" }, [strength.el, paperBtn]), keyChips.el]));
+    root.appendChild(h("div", { class: "tr-controls" }, [attackChips.el, h("div", { class: "tr-strength" }, [strength.el])]));
     root.appendChild(caption);
     root.appendChild(h("div", { class: "tr-row tr-lab" }, [trCard, dwCard]));
-    var foot = h("p", { class: "tr-foot" });
-    root.appendChild(foot);
 
     function resetSlider() {
       var A = ATTACKS[attack];
       strength.input.min = A.min; strength.input.max = A.max; strength.input.step = A.step;
       strength.set(A.value);
       strength.label.textContent = A.label;
-      paperBtn.textContent = "paper: " + PAPER_NOTE[attack];
+      // Mark the paper's strength on the edge. For brightness the benchmark draws a random factor,
+      // so the mark is the factor of the paper's Figure 3 example (6).
+      var pv = A.paper;
+      paperTick.hidden = typeof pv === "function";
+      if (!paperTick.hidden) strength.track.style.setProperty("--paper", strength.frac(pv).toFixed(4));
       caption.textContent = A.fourier;
       strength.input.dispatchEvent(new Event("input"));
     }
     function fmtStrength() { return ATTACKS[attack].unit(strength.get()); }
     strength.input.addEventListener("input", function () { strength.el.querySelector("output").textContent = fmtStrength(); run(); });
-    paperBtn.addEventListener("click", function () { var pv = ATTACKS[attack].paper; strength.set(typeof pv === "function" ? pv() : pv); strength.el.querySelector("output").textContent = fmtStrength(); run(); });
 
     // Attacks on the 64x64 noise (simulated recovery).
     function attackNoise(x, s) {
+      if (s === ATTACKS[attack].none) return Promise.resolve(x); // slider at "no attack"
       var F = 8, m = N * F;
       switch (attack) {
         case "rotation": return Promise.resolve(rotatePeriodic(x, N, s));
@@ -700,6 +734,7 @@
     }
     // The same attack on the RGB photo.
     function attackImage(p, s) {
+      if (s === ATTACKS[attack].none) return Promise.resolve(p); // slider at "no attack"
       function each(fn) { return p.map(fn); }
       switch (attack) {
         case "rotation": return Promise.resolve(each(function (pl) { return rotate(pl, IMG, s, 0); }));
@@ -715,9 +750,9 @@
       for (var y = 0; y < w; y++) for (var x = 0; x < w; x++) {
         var p = (r0 + y) * N + (c0 + x); z[y * w + x] = mask[p] ? sp(p) : NaN;
       }
-      var off = new Float64Array(w * w), lo = Infinity, hi = -Infinity;
-      for (var i = 0; i < w * w; i++) { off[i] = isNaN(z[i]) ? 0 : z[i]; if (!isNaN(z[i])) { lo = Math.min(lo, z[i]); hi = Math.max(hi, z[i]); } }
-      return { w: w, a: off, lo: lo, hi: hi };
+      var off = new Float64Array(w * w), out = new Uint8Array(w * w), lo = Infinity, hi = -Infinity;
+      for (var i = 0; i < w * w; i++) { out[i] = isNaN(z[i]) ? 1 : 0; off[i] = out[i] ? 0 : z[i]; if (!out[i]) { lo = Math.min(lo, z[i]); hi = Math.max(hi, z[i]); } }
+      return { w: w, a: off, out: out, lo: lo, hi: hi }; // out: pixels outside the circle (drawn transparent)
     }
 
     var schedule = scheduler(function (token, current) {
@@ -728,22 +763,22 @@
       attackNoise(wm[keyType], s).then(function (x) {
         if (token !== current()) return;
         var det = detect(x, key, mask), mag = logMag(det.spec, N), rg = range(logMag(spectrum(noise, N), N));
-        drawField(lat.canvas, x, N, -3, 3);
-        var cx = drawField(spec.canvas, mag, N, rg[0], rg[1] + 0.5, { heat: true }); circleOverlay(cx, spec.canvas, N, R, null, TR_DY);
+        drawField(lat.canvas, x, N, -3, 3, { ylgnbu: true });
+        var cx = drawField(spec.canvas, mag, N, rg[0], rg[1] + 0.5, { ylgnbu: true }); circleOverlay(cx, spec.canvas, N, R, null, TR_DY);
         var kz = zoom(null, function (p) { return Math.hypot(key.re[p], key.im[p]); }, R);
         var rz = zoom(null, function (p) { return Math.hypot(det.spec.re[p], det.spec.im[p]); }, R);
         var dz = zoom(null, function (p) { return Math.hypot(key.re[p] - det.spec.re[p], key.im[p] - det.spec.im[p]); }, R);
         // One fixed colour scale, set by the key alone, so the key always looks the same and
         // recovered values that grow past it (e.g. brighter images) show up saturated.
         var hi = kz.hi;
-        drawField(zKey.canvas, kz.a, kz.w, 0, hi, { heat: true });
-        drawField(zRec.canvas, rz.a, rz.w, 0, hi, { heat: true });
-        drawField(zDiff.canvas, dz.a, dz.w, 0, hi, { heat: true });
+        // Only the circle is drawn, with no square behind it, as in the paper's figures.
+        drawField(zKey.canvas, kz.a, kz.w, 0, hi, { ylgnbu: true, hide: kz.out });
+        drawField(zRec.canvas, rz.a, rz.w, 0, hi, { ylgnbu: true, hide: rz.out });
+        drawField(zDiff.canvas, dz.a, dz.w, 0, hi, { ylgnbu: true, hide: dz.out });
         var ok = det.logp < Math.log(0.01);
         trMetrics.replaceChildren(
-          h("span", { class: "tr-metric", text: "distance " + det.dist.toFixed(1) }),
           h("span", { class: "tr-metric" }, [fmtP(det.logp)]),
-          h("span", { class: "tr-verdict " + (ok ? "yes" : "no"), text: ok ? "watermark found" : "not detected" }));
+          h("span", { class: "tr-verdict " + (ok ? "yes" : "no"), text: ok ? "watermark found" : "watermark lost" }));
         finished();
       });
       // DwtDct
@@ -751,10 +786,11 @@
       attackImage(marked, s).then(function (p) {
         if (token !== current()) return;
         drawRGB(img.canvas, p, IMG);
-        var got = dwtDctDecode(p, IMG), right = 0, agree = 0;
+        var got = dwtDctDecode(p, IMG), right = 0;
+        readText.textContent = "\"" + asText(got) + "\"";
         for (var i = 0; i < BITS; i++) {
           var good = got[i] === bits[i], a = bits[i] ? got.frac[i] : 1 - got.frac[i]; // share of votes for the true bit
-          right += good; agree += a;
+          right += good;
           cells[i].className = "tr-bit " + (good ? "ok" : "bad");
           cells[i].textContent = got[i];
           cells[i].style.setProperty("--v", Math.abs(2 * a - 1).toFixed(3)); // 1 = unanimous, 0 = 50/50
@@ -764,10 +800,8 @@
         // broken DwtDct reads (almost) all 0s or all 1s, which scores 17 or 15 on "Baku".
         var ok = right >= 24;
         dwMetrics.replaceChildren(
-          h("span", { class: "tr-metric", text: "reads \"" + asText(got) + "\"" }),
-          h("span", { class: "tr-metric", text: right + " / 32 bits correct" }),
-          h("span", { class: "tr-metric", text: "votes " + Math.round(100 * agree / BITS) + "%" }),
-          h("span", { class: "tr-verdict " + (ok ? "yes" : "no"), text: ok ? "watermark found" : "not detected" }));
+          h("span", { class: "tr-metric", text: right + "/32 bits" }),
+          h("span", { class: "tr-verdict " + (ok ? "yes" : "no"), text: ok ? "watermark found" : "watermark lost" }));
         finished();
       });
     });
@@ -776,13 +810,9 @@
     resetSlider();
     loadPhoto(src).then(function (p) {
       photo = p; marked = dwtDctEncode(p, IMG, bits); run();
-      // Baselines: what an unwatermarked noise sample and the unwatermarked photo score.
-      var clean = detect(randn(N * N, 99), keys.rings, mask), got = dwtDctDecode(photo, IMG), right = 0, ones = 0;
-      for (var i = 0; i < BITS; i++) { right += got[i] === bits[i]; ones += got[i]; }
-      var reads = ones === 0 ? "all 0s" : ones === BITS ? "all 1s" : ones + " ones";
-      foot.replaceChildren("For comparison, without any watermark: a fresh noise sample scores ", fmtP(clean.logp),
-        " against the Rings key, and DwtDct reads the unwatermarked image as " + reads + " (\"" + asText(got) + "\"), which still matches " + right +
-        " of the 32 hidden bits, because about half of them are 0. A broken DwtDct watermark collapses the same way.");
+      // Baselines quoted in the post, under the lab (re-check them if the photo, message or seeds change):
+      // unwatermarked noise (seed 99) scores p = 0.662 against the Rings key, and DwtDct reads the
+      // unwatermarked photo as all 0s, which matches 17 of the 32 bits of "Baku".
     });
   }
 
