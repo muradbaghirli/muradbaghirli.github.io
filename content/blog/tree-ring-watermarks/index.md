@@ -50,7 +50,7 @@ So instead of marking the image, Tree-Ring marks the noise:
 
 To detect: invert the image back to its noise (with an empty prompt, since you don't know the original one), take the Fourier transform, and check whether the circle still matches the key.
 
-That leaves the question this post is about: why do steps 2 and 3 go through Fourier space?
+<span id="loss-knee"></span>That leaves the question this post is about: why do steps 2 and 3 go through Fourier space?
 
 ## A two-minute Fourier refresher
 
@@ -64,9 +64,9 @@ Put every measurement on a grid and you get the **Fourier map**:
 - the outer region holds the fast, thin stripes (high frequencies): edges, texture, noise,
 - the direction from the centre is the direction of the stripes.
 
-Photos are mostly smooth shapes, so their maps are bright in the centre and dark outside. Try it on the image below, a teddy bear in front of Baku's Flame Towers that I generated with Gemini 3.1 (Nano Banana 2). Being AI-generated, it already carries Google's invisible SynthID watermark, one of the systems in the last section; everything in this post goes on top of it. Rotate the image and watch the map. Then shrink the circle and switch between keeping what is inside it and keeping what is outside: the frequencies you throw away turn black on the map.
+Photos are mostly smooth shapes, so their maps are bright in the centre and dark outside. Try it on the image below, a blue jay in front of Baku's Flame Towers that I generated with Nano Banana 3. Being AI-generated, it already carries Google's invisible SynthID watermark, one of the systems in the last section; everything in this post goes on top of it. Rotate the image and watch the map. Then shrink the circle and switch between keeping what is inside it and keeping what is outside: the frequencies you throw away fade out on the map. The maps here, and the noise further down, use a blue-to-yellow colour scale like the one in the paper's figures; here dark blue means small values and pale yellow large ones.
 
-<div class="tr-widget" data-widget="fourier-basics" data-photo="baku-bear.jpg"><p>Interactive figure: needs JavaScript.</p></div>
+<div class="tr-widget" data-widget="fourier-basics" data-photo="baku-blue-jay.jpg"><p>Interactive figure: needs JavaScript.</p></div>
 
 Three things to notice, because the rest of the post depends on them:
 
@@ -104,12 +104,14 @@ With Rings selected, look closely at panel 4 and you may spot faint circular rip
 
 Now the main experiment. Pick an attack and drag its strength. The same attack hits both watermarks. To keep things simple, the lab applies one attack at a time, as the paper's benchmark does; images shared online often go through several edits in a row, and their errors add up. What you see:
 
-- Tree-Ring (left): the attacked noise, its Fourier map, and a close-up of the circle (the key, what was recovered, and the difference). Underneath are the detection distance and p-value.
-- DwtDct (right): the attacked image with a hidden 4-letter message, "Baku" (32 bits, 8 per letter), the bits it still reads back, and what they spell. Each bit is stored in 256 blocks and read back by majority vote; each tile fades as its vote gets closer to a 50/50 split. The votes erode gradually, but the majority flips late and suddenly, so the bit count tends to jump from 32 straight down to about half.
+- Tree-Ring (left): the attacked noise, its Fourier map, and a close-up of the circle (the key, the same values after the attack, and the difference: the darker the difference, the more of the key survived). This side is simulated: no diffusion model runs in your browser, so the attack is applied straight to the noise (more on that below the lab). Underneath is the detection p-value. The Rings / Rand switch changes which key is hidden.
+- DwtDct (right): the attacked image with a hidden 4-letter message, "Baku" (32 bits, 8 per letter), the bits it still reads back (one row per letter), and what they spell. Each bit is stored in 256 blocks and read back by majority vote; a flipped bit turns blue, and each tile fades as its vote gets closer to a 50/50 split. The votes erode gradually, but the majority flips late and suddenly, so the bit count tends to jump from 32 straight down to about half.
 
-The "paper" button jumps to the strength used in the paper's benchmark. For brightness the paper draws a random factor for each image, so the button does too.
+Every attack starts switched off, so both watermarks read perfectly. The "paper" mark on each slider shows the strength used in the paper's benchmark. For brightness the benchmark draws a random factor for each image (0 to 6 in the paper's text, 0 to 7 in its code), so the mark sits at 6, the factor in the paper's Figure 3 example.
 
-<div class="tr-widget" data-widget="attack-lab" data-photo="baku-bear.jpg"><p>Interactive figure: needs JavaScript.</p></div>
+<div class="tr-widget" data-widget="attack-lab" data-photo="baku-blue-jay.jpg"><p>Interactive figure: needs JavaScript.</p></div>
+
+For comparison, here is what "no watermark" looks like to each detector. A fresh noise sample scores p = 0.662 against the Rings key. DwtDct reads the unwatermarked image as all 0s, which still matches 17 of the 32 hidden bits, because about half of the bits in "Baku" are 0. A broken DwtDct watermark collapses the same way, which is why its count drops to about 17 and not to 0.
 
 One honesty note: a browser can't run Stable Diffusion, so the Tree-Ring side is a **simulation**. It applies each attack straight to the watermarked noise, as if DDIM inversion recovered the noise perfectly. JPEG, blur and pixel noise are applied at 8× resolution, the way Stable Diffusion's latent relates to its pixels. Crop & scale copies the official code's 3:4 crop. Rotation is modelled as an exact rotation of the Fourier map, and brightness as a scaling of the noise: these are the Fourier properties the paper relies on, and which it found survive inversion in practice. The DwtDct side is the real algorithm running on a real generated image, with the real attacks.
 
@@ -169,7 +171,7 @@ Tree-Ring is from 2023, which is a long time ago in this field. Its core move, h
 
 **Avoiding inversion.** Inverting a diffusion model takes as long as generating with it, which is expensive at scale. Recent methods such as [GROW](https://openaccess.thecvf.com/content/CVPR2026/papers/Luo_GROW_Watermark_Generation_with_Progressive_Guidance_for_Diffusion_Models_CVPR_2026_paper.pdf) (CVPR 2026) guide the generation towards a watermark target instead, so detection doesn't need inversion.
 
-**What is deployed.** In practice, large providers use learned pixel watermarks rather than Tree-Ring: Google's [SynthID](https://arxiv.org/abs/2510.09263) has marked over ten billion images and video frames, and Meta open-sourced [Video Seal](https://github.com/facebookresearch/videoseal). These are often paired with [C2PA](https://c2pa.org/) content credentials, signed metadata that records where an image came from.
+<span id="loss-minimum"></span>**What is deployed.** In practice, large providers use learned pixel watermarks rather than Tree-Ring: Google's [SynthID](https://arxiv.org/abs/2510.09263) has marked over ten billion images and video frames, and Meta open-sourced [Video Seal](https://github.com/facebookresearch/videoseal). These are often paired with [C2PA](https://c2pa.org/) content credentials, signed metadata that records where an image came from.
 
 None of this makes Tree-Ring's main lesson outdated. Every method above still has to answer the question this post started with: in which space do common edits act predictably, so that a signal written there survives them?
 
@@ -181,6 +183,6 @@ This post is based on my presentation of the paper for the course "Generative Vi
 
 - Wen, Kirchenbauer, Geiping, Goldstein. [Tree-Ring Watermarks: Fingerprints for Diffusion Images that are Invisible and Robust](https://arxiv.org/abs/2305.20030). NeurIPS 2023. [Code](https://github.com/YuxinWenRick/tree-ring-watermark).
 - [invisible-watermark](https://github.com/ShieldMnt/invisible-watermark), the DwtDct implementation reproduced in the attack lab.
-- Image: generated by the author with Gemini 3.1 (Nano Banana 2) via Adobe Firefly.
+- Image: generated by the author with Nano Banana 3, cropped to a square.
 
 <script src="widgets.js" defer></script>

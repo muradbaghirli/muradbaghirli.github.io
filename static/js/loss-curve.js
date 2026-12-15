@@ -4,7 +4,8 @@
  * A training-loss curve in the left margin, drawn the usual way round (steps left to right,
  * loss falling from top to bottom) but stretched tall. A dot (the optimizer) moves along it as
  * you scroll, each h2 section is a checkpoint, and the label underneath turns into
- * "minimum reached" at the end. Hovering or focusing the curve shows the sections as links.
+ * "minimum reached" at the end. Hovering or focusing the curve shows the sections as links,
+ * and clicking anywhere on the curve scrolls to that point of the post (a faint dot previews it).
  *
  * Harder sections make the loss spike, then recover, like a real training run. By default a
  * section's difficulty is measured from what it contains (display equations, interactive
@@ -12,6 +13,15 @@
  *
  *   [extra]
  *   hard_sections = ["how-detection-decides", "writing-the-key"]   # heading ids
+ *
+ * By default the minimum is reached at the end of the article. To reach it earlier (say, before
+ * the credits and references), put an empty marker where the reader should hit the minimum:
+ *
+ *   <span id="loss-minimum"></span>
+ *
+ * The curve has the shape of a validation loss: a steep drop at the start, then a slow,
+ * flattening descent. The steep part ends at <span id="loss-knee"></span> if the post has one
+ * (put it where the intro has set up the question), otherwise a short way into the post.
  *
  * Loaded on every blog post by templates/blog-page.html (page_template in content/blog/_index.md).
  * Styles live in sass/custom.scss (.lc-*). Does nothing on pages with fewer than three sections.
@@ -64,18 +74,23 @@
 
   /* ------------------------------------------------------------ the curve */
 
-  // Loss at progress t in [0, 1]: a steady descent that flattens at the end, small fading
-  // wiggles, and a spike (sharp rise, slower recovery) at the start of each hard section.
-  function makeLoss(spikes) {
+  // Loss at progress t in [0, 1], shaped like a validation loss: a small fast decay that is
+  // mostly spent by the knee k, on top of a slow decay that carries most of the descent and
+  // flattens towards the minimum at t = 1 (the loss is about halfway down at the knee). Small
+  // fading wiggles, and a spike (sharp rise, slower recovery) at the start of each hard section.
+  var FLOOR = 0.06, SLOW = 0.7, TAU_SLOW = 0.55;
+  function makeLoss(spikes, k) {
+    var tauFast = Math.max(0.03, k / 2), tail = Math.exp(-1 / TAU_SLOW);
     return function (t) {
-      var base = 0.06 + 0.94 * Math.pow(1 - t, 2);
-      var wiggle = (0.018 * Math.sin(41 * t + 1.3) + 0.011 * Math.sin(97 * t + 0.4)) * (1 - 0.6 * t);
+      var fast = (1 - FLOOR - SLOW) * Math.exp(-t / tauFast);
+      var slow = SLOW * (Math.exp(-t / TAU_SLOW) - tail) / (1 - tail); // reaches 0 exactly at t = 1
+      var wiggle = (0.012 * Math.sin(41 * t + 1.3) + 0.008 * Math.sin(97 * t + 0.4)) * (1 - 0.6 * t);
       var spike = 0;
       spikes.forEach(function (s) {
         var u = t - s.t;
-        if (u > 0) spike += 0.3 * s.d * (1 - Math.exp(-u / 0.006)) * Math.exp(-u / 0.04);
+        if (u > 0) spike += 0.18 * s.d * (1 - Math.exp(-u / 0.006)) * Math.exp(-u / 0.04);
       });
-      return Math.min(1, Math.max(0, base + wiggle + spike));
+      return Math.min(1, Math.max(0, FLOOR + fast + slow + wiggle * Math.min(1, t / 0.05) + spike));
     };
   }
 
@@ -84,6 +99,8 @@
     if (!article) return;
     var heads = Array.prototype.slice.call(article.querySelectorAll("h2[id]"));
     if (heads.length < 3) return;
+    var minMark = article.querySelector("#loss-minimum"); // optional: where the curve bottoms out
+    var kneeMark = article.querySelector("#loss-knee");   // optional: where the steep drop ends
     var difficulty = manualDifficulty(heads) || autoDifficulty(heads, article);
 
     var nav = document.createElement("nav");
@@ -95,6 +112,8 @@
     svg.appendChild(rest);
     svg.appendChild(done);
     var marks = heads.map(function () { var c = el("circle", { "class": "lc-mark", r: 2.2 }); svg.appendChild(c); return c; });
+    var ghost = el("circle", { "class": "lc-ghost", r: 3.2 }); // where a click would take you
+    svg.appendChild(ghost);
     var dot = el("circle", { "class": "lc-dot", r: 3.6 });
     svg.appendChild(dot);
 
@@ -117,6 +136,16 @@
     nav.appendChild(list);
     document.body.appendChild(nav);
 
+    // A one-line hint under the post's table of contents. CSS shows it only on screens wide
+    // enough for the curve, so phone readers never see a pointer to something that isn't there.
+    var toc = article.querySelector(".toc-container");
+    if (toc) {
+      var tip = document.createElement("p");
+      tip.className = "lc-tip";
+      tip.textContent = "# hover the loss curve on the left to jump between sections";
+      toc.appendChild(tip);
+    }
+
     var loss = null, layoutKey = "";
     function point(t) { // steps left to right, loss top (high) to bottom (low)
       return [PAD + t * (W - 2 * PAD), PAD + (1 - loss(t)) * (H - 2 * PAD)];
@@ -129,18 +158,44 @@
       }
       return d;
     }
-    function progressAt(y, top, height) { return Math.min(1, Math.max(0, (y - top) / height)); }
+    // Progress of a page position y. The reading line sits a third of the way down the screen,
+    // so on page load it may already be below the article top: progress 0 starts wherever the
+    // line is at that moment, and the dot always starts at the top of the curve.
+    function progressAt(y, start, end) { return Math.min(1, Math.max(0, (y - start) / Math.max(1, end - start))); }
+
+    // Click on the curve: jump so the reading line lands at that point of the post.
+    var span = { start: 0, end: 1 };
+    function tAt(ev) {
+      var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
+      return Math.min(1, Math.max(0, (x - PAD) / (W - 2 * PAD)));
+    }
+    svg.addEventListener("click", function (ev) {
+      var y = span.start + tAt(ev) * (span.end - span.start) - window.innerHeight / 3;
+      var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
+    });
+    svg.addEventListener("mousemove", function (ev) {
+      if (!loss) return;
+      var q = point(tAt(ev));
+      ghost.setAttribute("cx", q[0].toFixed(2)); ghost.setAttribute("cy", q[1].toFixed(2));
+      ghost.classList.add("lc-show");
+    });
+    svg.addEventListener("mouseleave", function () { ghost.classList.remove("lc-show"); });
 
     var last = "";
     function update() {
-      var rect = article.getBoundingClientRect(), top = rect.top + window.scrollY, height = rect.height;
-      var ts = heads.map(function (hd) { return progressAt(hd.getBoundingClientRect().top + window.scrollY, top, height); });
+      var rect = article.getBoundingClientRect(), top = rect.top + window.scrollY;
+      var end = minMark ? minMark.getBoundingClientRect().top + window.scrollY : top + rect.height; // progress 1
+      var start = Math.max(top, window.innerHeight / 3); // the reading line's position at the top of the page
+      span.start = start; span.end = end;
+      var ts = heads.map(function (hd) { return progressAt(hd.getBoundingClientRect().top + window.scrollY, start, end); });
 
       // Rebuild the curve when the layout (section positions) changes, e.g. after images load.
-      var lk = ts.map(function (x) { return x.toFixed(3); }).join(",");
+      var k = kneeMark ? progressAt(kneeMark.getBoundingClientRect().top + window.scrollY, start, end) : 0.12;
+      var lk = ts.map(function (x) { return x.toFixed(3); }).join(",") + "|" + k.toFixed(3);
       if (lk !== layoutKey) {
         layoutKey = lk;
-        loss = makeLoss(ts.map(function (t, i) { return { t: t, d: difficulty[i] }; }).filter(function (s) { return s.d > 0; }));
+        loss = makeLoss(ts.map(function (t, i) { return { t: t, d: difficulty[i] }; }).filter(function (s) { return s.d > 0; }), k);
         rest.setAttribute("d", pathFor(0, 1));
         marks.forEach(function (m, i) {
           var q = point(ts[i]);
@@ -150,7 +205,7 @@
       }
 
       var atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      var t = atEnd ? 1 : progressAt(window.scrollY + window.innerHeight / 3, top, height);
+      var t = atEnd ? 1 : progressAt(window.scrollY + window.innerHeight / 3, start, end);
       var idx = -1;
       ts.forEach(function (ht, i) { if (ht <= t) idx = i; });
       var key = t.toFixed(3) + "|" + idx;
