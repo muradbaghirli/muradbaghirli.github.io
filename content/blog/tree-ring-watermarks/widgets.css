@@ -23,6 +23,25 @@
 .tr-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tr-lab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; margin-top: 0.75rem; }
 
+/* The paper's own pipeline figure (a plain image, not a widget). */
+.tr-paper-fig { display: block; margin: 1.5rem 0; text-align: center; }
+/* The image is transparent around the boxes; without JavaScript it keeps a white background. */
+.tr-paper-fig img { border-radius: 12px; background: #fff; width: 100%; height: auto; }
+.tr-paper-fig figcaption { margin-top: 0.5rem; font-size: 0.78rem; line-height: 1.4; }
+
+.tr-reveal { position: relative; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.tr-reveal .tr-reveal-img { background-image: var(--light); background-size: 100% 100%; pointer-events: none; }
+[data-theme='dark'] .tr-reveal .tr-reveal-img { background-image: var(--dark); }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .tr-reveal .tr-reveal-img { background-image: var(--dark); }
+}
+.tr-reveal .tr-reveal-part { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
+.tr-reveal .tr-reveal-part.tr-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tr-reveal .tr-reveal-part { transition: none; } }
+.tr-paper-fig .tr-reveal-text { margin: 0.7rem 0 0.5rem; min-height: 2.8em; font-size: 0.9rem; line-height: 1.4; }
+.tr-reveal-controls { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 0.8rem; }
+.tr-reveal-controls .tr-btn:disabled { opacity: 0.4; cursor: default; }
+
 .tr-fig { margin: 0; text-align: center; }
 .tr-fig figcaption {
     margin-top: 0.3rem;
@@ -41,6 +60,19 @@
 }
 /* Faded (removed) frequencies show the card behind them instead of black. */
 .tr-canvas.tr-see-through { background: transparent; }
+/* Photos and stripe patterns are shown smoothed; maps keep their hard pixels. */
+.tr-canvas.tr-smooth { image-rendering: auto; }
+/* A map you can click to choose a point. */
+.tr-canvas.tr-pick { cursor: crosshair; }
+/* One map colour, shown inline in a sentence. */
+.tr-swatch {
+    display: inline-block;
+    vertical-align: -0.12em;
+    border: 1px solid var(--divider-color);
+    border-radius: 0.2em;
+    width: 0.95em;
+    height: 0.95em;
+}
 
 .tr-controls {
     display: flex;
@@ -171,6 +203,8 @@
 .tr-form .tr-slider-label { flex: none; width: 7.5rem; }
 .tr-form .tr-slider { flex: none; }
 .tr-form .tr-val { min-width: 0; }
+/* Several sliders in one form: equal value widths, so the tracks line up. */
+.tr-form-even .tr-val { min-width: 2.75rem; text-align: right; }
 .tr-chip.on {
     border-color: var(--text-color-high-contrast);
     background: var(--text-color-high-contrast);

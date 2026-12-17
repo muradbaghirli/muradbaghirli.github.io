@@ -11,8 +11,6 @@ generate_feeds = true
 feed_filenames = ["atom.xml"]
 build_search_index = true
 
-taxonomies = [{ name = "tags", feed = true }]
-
 [search]
 include_title = true
 include_description = true
@@ -78,7 +76,7 @@ short_date_format = ""
 separator = "•"
 
 # Cards (projects listing)
-enable_cards_tag_filtering = true
+enable_cards_tag_filtering = false
 
 # Remote repository (no "see changes"/"source" links)
 show_remote_changes = false
@@ -95,7 +93,6 @@ socials = [
     { name = "linkedin", url = "https://www.linkedin.com/in/muradbaghirli/", icon = "linkedin" },
 ]
 footer_menu = [
-    { url = "tags", name = "tags", trailing_slash = true },
     { url = "sitemap.xml", name = "sitemap", trailing_slash = false },
 ]
 copyright = "© $CURRENT_YEAR $AUTHOR"

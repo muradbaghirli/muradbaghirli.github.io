@@ -1,5 +1,5 @@
 /*
- * Loss curve: a reading-progress marker for blog posts.
+ * Loss curve: a reading-progress marker for blog posts and project pages.
  *
  * A training-loss curve in the left margin, drawn the usual way round (steps left to right,
  * loss falling from top to bottom) but stretched tall. A dot (the optimizer) moves along it as
@@ -14,6 +14,11 @@
  *   [extra]
  *   hard_sections = ["how-detection-decides", "writing-the-key"]   # heading ids
  *
+ * To put a spike at an exact spot instead of a section start (say, a dense figure), put an empty
+ * marker just before it. A page can have several:
+ *
+ *   <span class="loss-spike"></span>
+ *
  * By default the minimum is reached at the end of the article. To reach it earlier (say, before
  * the credits and references), put an empty marker where the reader should hit the minimum:
  *
@@ -23,7 +28,8 @@
  * flattening descent. The steep part ends at <span id="loss-knee"></span> if the post has one
  * (put it where the intro has set up the question), otherwise a short way into the post.
  *
- * Loaded on every blog post by templates/blog-page.html (page_template in content/blog/_index.md).
+ * Loaded on every blog post and project page by templates/blog-page.html (page_template in
+ * content/blog/_index.md and content/projects/_index.md).
  * Styles live in sass/custom.scss (.lc-*). Does nothing on pages with fewer than three sections.
  */
 (function () {
@@ -101,6 +107,7 @@
     if (heads.length < 3) return;
     var minMark = article.querySelector("#loss-minimum"); // optional: where the curve bottoms out
     var kneeMark = article.querySelector("#loss-knee");   // optional: where the steep drop ends
+    var spikeMarks = Array.prototype.slice.call(article.querySelectorAll(".loss-spike")); // optional: extra spikes
     var difficulty = manualDifficulty(heads) || autoDifficulty(heads, article);
 
     var nav = document.createElement("nav");
@@ -192,10 +199,12 @@
 
       // Rebuild the curve when the layout (section positions) changes, e.g. after images load.
       var k = kneeMark ? progressAt(kneeMark.getBoundingClientRect().top + window.scrollY, start, end) : 0.12;
-      var lk = ts.map(function (x) { return x.toFixed(3); }).join(",") + "|" + k.toFixed(3);
+      var extra = spikeMarks.map(function (m) { return progressAt(m.getBoundingClientRect().top + window.scrollY, start, end); });
+      var lk = ts.concat(extra).map(function (x) { return x.toFixed(3); }).join(",") + "|" + k.toFixed(3);
       if (lk !== layoutKey) {
         layoutKey = lk;
-        loss = makeLoss(ts.map(function (t, i) { return { t: t, d: difficulty[i] }; }).filter(function (s) { return s.d > 0; }), k);
+        loss = makeLoss(ts.map(function (t, i) { return { t: t, d: difficulty[i] }; }).filter(function (s) { return s.d > 0; })
+          .concat(extra.map(function (t) { return { t: t, d: 1 }; })), k);
         rest.setAttribute("d", pathFor(0, 1));
         marks.forEach(function (m, i) {
           var q = point(ts[i]);
