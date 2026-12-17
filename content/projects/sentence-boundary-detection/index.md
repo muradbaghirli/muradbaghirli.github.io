@@ -2,17 +2,6 @@
 title: "Legal Sentence Boundary Detection for Azerbaijani: 76ms → 3ms with Triton FIL"
 date: 2026-01-31
 description: "Character-level sentence boundary detector built specifically for Azerbaijani legal text: laws, regulations, court decisions and contracts. Random forest over 28 engineered features (0.958 F1), served on NVIDIA Triton Inference Server's FIL backend: 76ms → 3ms, a 25× speedup."
-taxonomies:
-  tags:
-    - Python
-    - scikit-learn
-    - Random Forest
-    - Treelite
-    - NVIDIA Triton
-    - FastAPI
-    - Docker
-    - Azerbaijani
-    - NLP
 extra:
   local_image: "projects/sentence-boundary-detection/feature.svg"
   toc: true
@@ -26,9 +15,9 @@ extra:
 
 ## TL;DR
 
-I built a sentence boundary detector specialized for **Azerbaijani legal text**, not general-purpose prose. It is a random forest classifier that decides, for every candidate terminator character (`.`, `!`, `?`, `;`, quotes, newlines…), whether a sentence actually ends there. Each candidate is described by a 19-character context window plus 9 engineered linguistic and punctuation features. The model reaches **0.958 F1** on boundary detection.
+We built a sentence boundary detector specialized for **Azerbaijani legal text**, not general-purpose prose. It is a random forest classifier that decides, for every candidate terminator character (`.`, `!`, `?`, `;`, quotes, newlines…), whether a sentence actually ends there. Each candidate is described by a 19-character context window plus 9 engineered linguistic and punctuation features. The model reaches **0.958 F1** on boundary detection.
 
-For serving, I compiled the forest with Treelite and deployed it on **NVIDIA Triton Inference Server (FIL backend)** behind a FastAPI service. Inference latency dropped from **76ms to 3ms, a 25× speedup**.
+For serving, we compiled the forest with Treelite and deployed it on **NVIDIA Triton Inference Server (FIL backend)** behind a FastAPI service. Inference latency dropped from **76ms to 3ms, a 25× speedup**.
 
 ---
 
@@ -48,6 +37,8 @@ General-purpose splitters are tuned for English, everyday prose and Wikipedia-st
 ## Approach: Character-Level Classification
 
 The design follows the structure of the [CharBoundary](https://github.com/alea-institute/charboundary) library, adapted for Azerbaijani.
+
+<span class="loss-spike"></span>
 
 <img src="sbd-features.svg" class="light-img" alt="Step 1: three periods in an Azerbaijani sentence are candidates; the one after 'Prof' is an abbreviation, the other two are boundaries. Step 2: the candidate after 'verdi' becomes a 28-dim vector of 19 encoded context characters plus 9 binary linguistic flags." />
 <img src="sbd-features-dark.svg" class="dark-img" alt="Step 1: three periods in an Azerbaijani sentence are candidates; the one after 'Prof' is an abbreviation, the other two are boundaries. Step 2: the candidate after 'verdi' becomes a 28-dim vector of 19 encoded context characters plus 9 binary linguistic flags." />
@@ -103,6 +94,8 @@ curl -X POST http://localhost:8000/segment \
 
 ## Results
 
+<span id="loss-minimum"></span>
+
 | Metric | Value |
 |---|---|
 | Boundary F1 | **0.958** |
@@ -117,12 +110,6 @@ curl -X POST http://localhost:8000/segment \
 ## Team
 
 Built together with [Turan Abbasli](https://www.linkedin.com/in/turan-abbasli/) and [Rashad Mammadov](https://www.linkedin.com/in/rashad-mammadov1/).
-
----
-
-## Stack
-
-`Python` · `scikit-learn` · `NumPy` · `Treelite` · `NVIDIA Triton Inference Server (FIL)` · `gRPC` · `FastAPI` · `Docker Compose`
 
 ---
 
