@@ -5,10 +5,10 @@ template: "info-page.html"
 
 ## Graduate Course Assistant
 **Johns Hopkins University** · Baltimore, MD, USA
-*Sep 2026 – Present*
+*Sep 2026 – Dec 2026*
 
-- Support 136 students in Artificial Intelligence (EN.601.464) through weekly office hours and grading.
-- Contribute to course design, including homework and project development.
+- Supported 136 students in Artificial Intelligence (EN.601.464) through weekly office hours and grading.
+- Contributed to course design, including homework and project development.
 
 ---
 

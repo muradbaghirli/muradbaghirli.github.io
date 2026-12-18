@@ -3,7 +3,7 @@ title: "About"
 template: "info-page.html"
 ---
 
-I'm an ML Engineer and an MSE student in Computer Science at Johns Hopkins University, where I'm also a Graduate Course Assistant for Artificial Intelligence (EN.601.464).
+I'm an ML Engineer and an MSE student in Computer Science at Johns Hopkins University, where I was a Graduate Course Assistant for Artificial Intelligence (EN.601.464) in fall 2026.
 
 Before Hopkins, I spent nearly three years at Azerbaijan's National Artificial Intelligence Center (AZBA). There I built [e-qanun.ai](https://www.e-qanun.ai/), the national legal search platform: 50M+ vectors across Elasticsearch and Vespa, serving 7K+ monthly active users and 50K+ queries per month. I worked across the whole stack, from training retrievers and re-rankers to designing the RAG pipeline and fine-tuning LLMs on H200 clusters.
 

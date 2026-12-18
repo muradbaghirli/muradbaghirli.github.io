@@ -69,7 +69,7 @@
                     {% endif %}
                 </div>
                 {%- if page.date %}
-                <div class="card-meta">{{ page?.extra?.kicker | default(value="project") | lower }}, {{ page.date | date(format="%Y") }}</div>
+                <div class="card-meta">{{ page.date | date(format="%Y") }}</div>
                 {%- endif %}
             </div>
         </a>
