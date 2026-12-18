@@ -5,7 +5,6 @@ description: "Training a modern BERT-style encoder for Azerbaijani from scratch 
 extra:
   local_image: "projects/az-neobert/feature.svg"
   short_title: "AzNeoBERT"
-  kicker: "Azerbaijani NLP · Pretraining"
   summary: "Pretraining the first modern Azerbaijani-only encoder on 12.2B tokens with 8× H200."
 ---
 

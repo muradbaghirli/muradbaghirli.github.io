@@ -9,17 +9,17 @@
    Also: the paper's pipeline figure (figure.tr-paper-fig) is revealed step by step on click.
 
    Tree-Ring follows the official implementation (github.com/YuxinWenRick/tree-ring-watermark):
-   64x64 latent, fftshift(fft2(x)), circular mask of radius r at the centre, ring values taken
+   64x64 latent, fftshift(fft2(x)), circular mask of radius r at the center, ring values taken
    from the FFT of a Gaussian, watermarked noise = real(ifft2(...)).
    Taking the real part matters for Rings: one complex value on a whole ring is not conjugate-
    symmetric, so real(...) keeps only its real part. The embedded circle then holds about half
    the energy of ordinary noise, and the distance to the (complex) key is not 0 even with no
-   attack. The official code also takes real(...); its mask sits one row off-centre (see TR_DY),
+   attack. The official code also takes real(...); its mask sits one row off-center (see TR_DY),
    so what survives there differs in detail.
    Simulation: there is no diffusion model here. The attack is applied to the watermarked noise
    directly, i.e. we assume DDIM inversion recovers the noise perfectly. Image-scale attacks
    (JPEG, blur, pixel noise) are applied at 8x resolution, like Stable Diffusion's VAE. Known
-   idealisations, all stated in the post: rotation is about the DFT origin (no phase change),
+   idealizations, all stated in the post: rotation is about the DFT origin (no phase change),
    and JPEG / pixel noise barely change the 64x64 array, because each value is the mean of one
    8x8 pixel block, which is what JPEG preserves best.
 
@@ -118,20 +118,20 @@
       o[((y + hn) % n) * n + ((x + hn) % n)] = a[y * n + x];
     return o;
   }
-  // Real image -> centred spectrum {re, im}.
+  // Real image -> centered spectrum {re, im}.
   function spectrum(img, n) {
     var re = Float64Array.from(img), im = new Float64Array(n * n);
     fft2d(re, im, n, false);
     return { re: shift(re, n), im: shift(im, n) };
   }
-  // Centred spectrum -> real part of the image.
+  // Centered spectrum -> real part of the image.
   function inverseReal(sp, n) {
     var re = shift(sp.re, n), im = shift(sp.im, n);
     fft2d(re, im, n, true);
     return re;
   }
-  // Tree-Ring's circular mask, centred on the zero-frequency value as the paper describes.
-  // (The official circle_mask() flips the y axis, which moves its centre one row up, to
+  // Tree-Ring's circular mask, centered on the zero-frequency value as the paper describes.
+  // (The official circle_mask() flips the y axis, which moves its center one row up, to
   // row n/2 - 1. Set TR_DY = -1 to reproduce that; rotated rings then stop lining up.)
   var TR_DY = 0;
   function trMask(n, r) {
@@ -151,12 +151,12 @@
 
   // matplotlib's YlGnBu_r (YlGnBu reversed): low = dark blue, high = pale yellow.
   var YLGNBU = [[8, 29, 88], [37, 52, 148], [34, 94, 168], [29, 145, 192], [65, 182, 196], [127, 205, 187], [199, 233, 180], [237, 248, 177], [255, 255, 217]];
-  // v in 0..1 -> [r, g, b]. Low = dark blue, high = pale yellow (colours matched by eye to the paper's figures).
+  // v in 0..1 -> [r, g, b]. Low = dark blue, high = pale yellow (colors matched by eye to the paper's figures).
   function mapColor(v) {
     var q = v * (YLGNBU.length - 1), j = Math.min(YLGNBU.length - 2, Math.floor(q)), f = q - j, c0 = YLGNBU[j], c1 = YLGNBU[j + 1];
     return [c0[0] + (c1[0] - c0[0]) * f, c0[1] + (c1[1] - c0[1]) * f, c0[2] + (c1[2] - c0[2]) * f];
   }
-  // Draw a scalar n x n field into a canvas, nearest-neighbour upscaled.
+  // Draw a scalar n x n field into a canvas, nearest-neighbor upscaled.
   function drawField(canvas, a, n, lo, hi, opts) {
     opts = opts || {};
     var off = document.createElement("canvas"); off.width = n; off.height = n;
@@ -206,7 +206,7 @@
     function at(xx, yy) { return xx < 0 || yy < 0 || xx >= n || yy >= n ? fill : a[yy * n + xx]; }
     return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
   }
-  // Rotate by deg around the centre (like torchvision, corners filled).
+  // Rotate by deg around the center (like torchvision, corners filled).
   function rotate(a, n, deg, fill) {
     var o = new Float64Array(n * n), t = -deg * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t), c = (n - 1) / 2;
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
@@ -548,17 +548,24 @@
   // vertical streak on the map (the post explains it).
   function widgetHow(root) {
     var n = 128, hn = n / 2, src = root.getAttribute("data-photo"), kx = 5, ky = -3;
-    var p1 = canvasEl(256, "1 · the image"), p2 = canvasEl(256, "2 · the stripes"),
+    var p1 = canvasEl(256, "1 · image"), p2 = canvasEl(256, "2 · stripes"),
         p3 = canvasEl(256, "3 · multiplied"), p4 = canvasEl(256, "4 · Fourier map");
     [p1, p2, p3].forEach(function (p) { p.canvas.classList.add("tr-smooth"); });
     p4.canvas.classList.add("tr-pick");
     var freq = slider("stripes", 0, 60, 1, 6);
     var dir = slider("direction", 0, 359, 1, 31, function (v) { return v + "°"; });
     var num = h("strong", { class: "tr-mono" }), swatch = h("span", { class: "tr-swatch" });
+    var playIcon = h("span", { class: "tr-link-icon", "aria-hidden": "true", text: "▶" }), playText = document.createTextNode("build the map");
+    var play = h("button", { type: "button", class: "tr-link tr-play" }, [playIcon, playText]);
+    var stats = h("p", { class: "tr-stats" }, ["Sum of panel 3: ", num, ", shown on the map as ", swatch]);
+    var progress = h("p", { class: "tr-stats", hidden: "" });
+    root.appendChild(h("div", { class: "tr-play-row" }, [play]));
     root.appendChild(h("div", { class: "tr-row tr-four" }, [p1.fig, p2.fig, p3.fig, p4.fig]));
     root.appendChild(h("div", { class: "tr-form tr-form-even" }, [freq.el, dir.el]));
-    root.appendChild(h("p", { class: "tr-stats" }, ["Adding up every pixel of panel 3 gives ", num, ". The map shows that number as the colour of the marked point: ", swatch]));
+    root.appendChild(stats); root.appendChild(progress);
     var lum = null, sp = null, mag = null, lo = 0, hi = 1;
+    var hidden = null; // while the build animation runs: 1 = map point not measured yet
+    var showStreak = false; // set while the reader hovers "bright vertical streak" in the text
     function draw() {
       if (!lum) return;
       var idx = (ky + hn) * n + (kx + hn);
@@ -571,9 +578,10 @@
         prod[p] = lum[p] * st[p]; sum += prod[p];
       }
       drawField(p2.canvas, st, n, -1, 1, { smooth: true });
-      drawField(p3.canvas, prod, n, -255, 255, { smooth: true }); // mid-grey = 0
-      var ctx = drawField(p4.canvas, mag, n, lo, hi, { ylgnbu: true });
-      // Marker: a line from the centre (0 stripes) to the chosen point, and a ring around it.
+      drawField(p3.canvas, prod, n, -255, 255, { smooth: true }); // mid-gray = 0
+      var ctx = drawField(p4.canvas, mag, n, lo, hi, { ylgnbu: true, hide: hidden });
+      if (showStreak) highlightStreak(ctx, p4.canvas.width / n);
+      // Marker: a line from the center (0 stripes) to the chosen point, and a ring around it.
       var s = p4.canvas.width / n, cx = (hn + 0.5) * s, px = (kx + hn + 0.5) * s, py = (ky + hn + 0.5) * s;
       ctx.save();
       ctx.lineWidth = 2;
@@ -586,12 +594,74 @@
       var col = mapColor(clamp((mag[idx] - lo) / (hi - lo || 1), 0, 1));
       swatch.style.backgroundColor = "rgb(" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]) + ")";
     }
+    /* The build animation: measure every pattern in turn, from the center outward, and color in
+       its point. Slow at first, so the first stripe patterns can be seen, then faster and faster. */
+    var order = null, anim = 0, saved = null, DURATION = 10000;
+    function buildOrder() {
+      order = [];
+      for (var y = -hn; y < hn; y++) for (var x = -hn; x < hn; x++) order.push([x, y]);
+      order.sort(function (a, b) { return (Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])) || (Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0])); });
+    }
+    function startBuild() {
+      if (!lum) return;
+      stopBuild();
+      if (!order) buildOrder();
+      saved = [kx, ky]; hidden = new Uint8Array(n * n).fill(1);
+      stats.hidden = true; progress.hidden = false;
+      playIcon.textContent = "■"; playText.textContent = "stop";
+      var t0 = performance.now(), shown = 0;
+      (function frame(now) {
+        var u = Math.min(1, (now - t0) / DURATION), target = Math.max(1, Math.round(order.length * Math.pow(u, 4)));
+        for (; shown < target; shown++) { var k = order[shown]; hidden[(k[1] + hn) * n + (k[0] + hn)] = 0; }
+        kx = order[shown - 1][0]; ky = order[shown - 1][1];
+        progress.textContent = "Measuring pattern " + shown.toLocaleString("en-US") + " of " + order.length.toLocaleString("en-US") + ": " +
+          Math.hypot(kx, ky).toFixed(0) + " stripes, " + ((Math.round(Math.atan2(-ky, kx) * 180 / Math.PI) + 360) % 360) + "°.";
+        draw();
+        if (u < 1) anim = requestAnimationFrame(frame); else finishBuild(true);
+      })(t0);
+    }
+    function stopBuild() { if (anim) { cancelAnimationFrame(anim); anim = 0; finishBuild(true); } } // back to the sliders' pattern
+    function finishBuild(restore) {
+      anim = 0; hidden = null;
+      if (restore && saved) { kx = saved[0]; ky = saved[1]; }
+      saved = null;
+      stats.hidden = false; progress.hidden = true;
+      playIcon.textContent = "↻"; playText.textContent = "build again";
+      draw();
+    }
+    play.addEventListener("click", function () { if (anim) stopBuild(); else startBuild(); });
+
+    // The vertical streak is the column of patterns with horizontal stripes (kx = 0). Dim the rest
+    // of the map and outline that column.
+    function highlightStreak(ctx, s) {
+      var x0 = (hn - 1) * s, w = 3 * s;
+      ctx.save();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+      ctx.fillRect(0, 0, x0, ctx.canvas.height); ctx.fillRect(x0 + w, 0, ctx.canvas.width - x0 - w, ctx.canvas.height);
+      ctx.strokeStyle = "#e8590c"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.strokeRect(x0 - 1, 1, w + 2, ctx.canvas.height - 2);
+      ctx.restore();
+    }
+    // Text in the post can point at the streak: <span class="tr-hint" data-hint="streak">.
+    // Hover or keyboard focus shows it; a tap toggles it on touch screens.
+    document.querySelectorAll('.tr-hint[data-hint="streak"]').forEach(function (el) {
+      el.setAttribute("tabindex", "0");
+      function set(v) { showStreak = v; el.classList.toggle("tr-hint-on", v); draw(); }
+      el.addEventListener("mouseenter", function () { set(true); });
+      el.addEventListener("mouseleave", function () { set(false); });
+      el.addEventListener("focus", function () { set(true); });
+      el.addEventListener("blur", function () { set(false); });
+      el.addEventListener("click", function () { set(!showStreak); });
+    });
+
     function fromSliders() {
+      if (anim) { cancelAnimationFrame(anim); finishBuild(false); }
       var f = freq.get(), t = dir.get() * Math.PI / 180;
       kx = Math.round(f * Math.cos(t)); ky = Math.round(-f * Math.sin(t)); // screen y points down
       draw();
     }
     function pick(e) {
+      if (anim) { cancelAnimationFrame(anim); finishBuild(false); }
       var r = p4.canvas.getBoundingClientRect();
       kx = clamp(Math.floor((e.clientX - r.left) / r.width * n) - hn, 1 - hn, hn - 1);
       ky = clamp(Math.floor((e.clientY - r.top) / r.height * n) - hn, 1 - hn, hn - 1);
@@ -605,10 +675,17 @@
     loadPhoto(src).then(function (p) {
       var planes = p.map(function (pl) { return downsample(pl, IMG, IMG / n); });
       lum = luminance(planes); sp = spectrum(lum, n); mag = logMag(sp, n);
-      // Same colour range as the next widget, so the two maps can be compared.
+      // Same color range as the next widget, so the two maps can be compared.
       var rg = range(mag); lo = rg[0] + 0.25 * (rg[1] - rg[0]); hi = rg[1];
       drawRGB(p1.canvas, planes, n);
       draw();
+      // Play the build once, the first time the figure is mostly on screen (not with reduced motion).
+      if (window.IntersectionObserver && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+        var io = new IntersectionObserver(function (es) {
+          if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); startBuild(); }
+        }, { threshold: 0.6 });
+        io.observe(root);
+      }
     });
   }
 
@@ -617,7 +694,7 @@
   function widgetBasics(root) {
     // 256 x 256: the image is shown large here, and 128 looked blurry. (512 is too slow to drag.)
     var n = 256, hn = n / 2, src = root.getAttribute("data-photo");
-    var a = canvasEl(n, "image"), b = canvasEl(n, "its Fourier map (log magnitude)");
+    var a = canvasEl(n, "image"), b = canvasEl(n, "Fourier map (log magnitude)");
     a.canvas.classList.add("tr-smooth"); b.canvas.classList.add("tr-see-through");
     var rot = slider("rotate", 0, 180, 1, 0, function (v) { return v + "°"; });
     var rad = slider("circle radius", 1, hn, 1, hn, function (v) { return v >= hn ? "all" : v; });
@@ -631,14 +708,14 @@
       h("div", { class: "tr-group" }, [rot.el]),
       h("div", { class: "tr-group" }, [rad.el, h("div", { class: "tr-seg-row" }, [h("span", { class: "tr-slider-label", text: "keep" }), modeChips.el, h("span", { class: "tr-slider-label", text: "the circle" })])])
     ]));
-    var base = null; // three colour planes (R, G, B), n x n each
+    var base = null; // three color planes (R, G, B), n x n each
     var cache = { deg: -1 }; // work that depends only on the angle, reused while the circle changes
     function draw() {
       if (!base) return;
       var deg = rot.get(), r = rad.get();
       if (cache.deg !== deg) {
         var turned = base.map(function (pl) { return rotate(pl, n, deg, 0); });
-        // The map shows the brightness channel; the same circle filters each colour channel.
+        // The map shows the brightness channel; the same circle filters each color channel.
         cache = { deg: deg, planes: turned, mag: logMag(spectrum(luminance(turned), n), n), spec: null };
       }
       var planes = cache.planes, mag = cache.mag, rg = range(mag), removed = null;
@@ -650,7 +727,7 @@
           var f = { re: Float64Array.from(f0.re), im: Float64Array.from(f0.im) };
           for (var q = 0; q < n * n; q++) if (removed[q]) { f.re[q] = 0; f.im[q] = 0; }
           var o = inverseReal(f, n);
-          if (mode === "high") for (q = 0; q < n * n; q++) o[q] += 128; // centre removed: show around mid-grey
+          if (mode === "high") for (q = 0; q < n * n; q++) o[q] += 128; // center removed: show around mid-gray
           return o;
         });
       }
@@ -672,15 +749,15 @@
 
   function widgetEmbed(root) {
     var type = "rings", r = 10, keySeed = KEY_SEED, noise = randn(N * N, LATENT_SEED);
-    var p1 = canvasEl(220, "1 · starting noise"), p2 = canvasEl(220, "2 · its Fourier map"),
+    var p1 = canvasEl(220, "1 · starting noise"), p2 = canvasEl(220, "2 · Fourier map"),
         p3 = canvasEl(220, "3 · key written in the circle"), p4 = canvasEl(220, "4 · watermarked noise (inverse FFT)");
     var typeChips = chips([{ value: "rings", label: "Rings" }, { value: "rand", label: "Rand" }, { value: "zeros", label: "Zeros" }], type, function (v) { type = v; draw(); });
     var rad = slider("circle radius r", 3, 16, 1, r, function (v) { return v + " · " + countMask(v) + " values"; });
-    var reseed = h("button", { type: "button", class: "tr-btn", text: "new key" });
+    var reseed = h("button", { type: "button", class: "tr-link", title: "draw a different random key" }, [h("span", { class: "tr-link-icon", "aria-hidden": "true", text: "↻" }), "new key"]);
     var stats = h("p", { class: "tr-stats" });
     root.appendChild(h("div", { class: "tr-row tr-four" }, [p1.fig, p2.fig, p3.fig, p4.fig]));
     typeChips.el.classList.add("tr-seg");
-    // Two labelled rows: what goes in the circle (the key), and how big the circle is.
+    // Two labeled rows: what goes in the circle (the key), and how big the circle is.
     root.appendChild(h("div", { class: "tr-form" }, [
       h("div", { class: "tr-form-row" }, [h("span", { class: "tr-slider-label", text: "key" }), typeChips.el, reseed]),
       rad.el
@@ -716,11 +793,11 @@
     rotation: { label: "Rotation", min: 0, max: 180, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v + "°"; },
       fourier: "Rotating an image rotates its Fourier map by the same angle. Rings look the same at every angle; a random pattern does not." },
     jpeg: { label: "JPEG", min: 0, max: 95, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v === 0 ? "none" : "quality " + (100 - v); },
-      fourier: "JPEG throws away fine detail first, which lives in the outer part of the Fourier map. The key sits at the centre." },
+      fourier: "JPEG throws away fine detail first, which lives in the outer part of the Fourier map. The key sits at the center." },
     crop: { label: "Crop & scale", min: 0, max: 0.7, step: 0.01, value: 0, none: 0, paper: 0.25, unit: function (v) { return v === 0 ? "none" : "keep " + Math.round((1 - v) * 100) + "%" + (v >= 0.25 ? " (3:4 crop)" : ""); }, // milder crops keep the full height, so they are not 3:4
-      fourier: "Cropping and stretching back zooms the image in. That squeezes the Fourier map towards the centre, and it also slides the content sideways, which changes the phase of every Fourier value. Together they break the match with the key at stronger crops. DwtDct's block grid stops lining up after a few percent." },
+      fourier: "Cropping and stretching back zooms the image in. That squeezes the Fourier map toward the center, and it also slides the content sideways, which changes the phase of every Fourier value. Together they break the match with the key at stronger crops. DwtDct's block grid stops lining up after a few percent." },
     blur: { label: "Blur", min: 0, max: 8, step: 0.25, value: 0, none: 0, paper: 4, unit: function (v) { return "radius " + v + " px"; },
-      fourier: "Blur fades the outer, high-frequency part of the map. The low-frequency centre, where the key lives, is barely touched." },
+      fourier: "Blur fades the outer, high-frequency part of the map. The low-frequency center, where the key lives, is barely touched." },
     noise: { label: "Noise", min: 0, max: 0.4, step: 0.01, value: 0, none: 0, paper: 0.1, unit: function (v) { return "σ = " + v.toFixed(2); },
       fourier: "Pixel noise spreads evenly over every frequency, so it only adds a little error to each key value." },
     bright: { label: "Brightness", min: 0, max: 7, step: 0.05, value: 1, none: 1, paper: 6, unit: function (v) { return "×" + v.toFixed(2); },
@@ -745,6 +822,7 @@
 
     // Controls
     var attackChips = chips(Object.keys(ATTACKS).map(function (k) { return { value: k, label: ATTACKS[k].label }; }), attack, function (v) { attack = v; resetSlider(); run(); });
+    attackChips.el.classList.add("tr-seg", "tr-seg-wrap"); // plain words, like the other toggles
     var strength = slider("strength", 0, 1, 0.01, 0, null);
     var paperTick = h("span", { class: "tr-paper-tick", "aria-hidden": "true" }); // the paper's strength, on the edge
     strength.track.appendChild(paperTick);
@@ -754,7 +832,7 @@
 
     // Panels
     var img = canvasEl(300, "attacked image (what DwtDct has to read)");
-    var lat = canvasEl(150, "attacked noise"), spec = canvasEl(150, "its Fourier map");
+    var lat = canvasEl(150, "attacked noise"), spec = canvasEl(150, "Fourier map");
     var zKey = canvasEl(96, "key", "tr-small"), zRec = canvasEl(96, "attacked", "tr-small"), zDiff = canvasEl(96, "difference", "tr-small");
     [zKey, zRec, zDiff].forEach(function (z) { z.canvas.classList.add("tr-see-through"); });
     var trMetrics = h("div", { class: "tr-metrics" }), dwMetrics = h("div", { class: "tr-metrics" });
@@ -810,7 +888,7 @@
           for (var i = 0; i < m * m; i++) up[i] += 6 * s * latPix[i];
           return Promise.resolve(downsample(up, m, F));
         }
-        case "bright": { // ColorJitter multiplies pixels by s; modelled as scaling the recovered noise,
+        case "bright": { // ColorJitter multiplies pixels by s; modeled as scaling the recovered noise,
           // so every Fourier value scales by s. (How far the real pipeline also moves the
           // zero-frequency value depends on the VAE, so that part is left out.)
           var o = new Float64Array(x.length); for (var j = 0; j < o.length; j++) o[j] = s * x[j];
@@ -862,7 +940,7 @@
         var kz = zoom(null, function (p) { return Math.hypot(key.re[p], key.im[p]); }, R);
         var rz = zoom(null, function (p) { return Math.hypot(det.spec.re[p], det.spec.im[p]); }, R);
         var dz = zoom(null, function (p) { return Math.hypot(key.re[p] - det.spec.re[p], key.im[p] - det.spec.im[p]); }, R);
-        // One fixed colour scale, set by the key alone, so the key always looks the same and
+        // One fixed color scale, set by the key alone, so the key always looks the same and
         // recovered values that grow past it (e.g. brighter images) show up saturated.
         var hi = kz.hi;
         // Only the circle is drawn, with no square behind it, as in the paper's figures.
@@ -918,7 +996,7 @@
   var PIPE_W = 1400, PIPE_H = 1400 * 1564 / 2752;
   var PIPE_STEPS = [
     { text: "Start from random noise.", at: [[30, 85], [281, 85], [281, 335], [30, 335]] },
-    { text: "Take its Fourier transform and write the key into the centre.", at: [[281, 70], [612, 70], [612, 348], [600, 348], [600, 467], [240, 467], [240, 356], [281, 356]] },
+    { text: "Take its Fourier transform and write the key into the center.", at: [[281, 70], [612, 70], [612, 348], [600, 348], [600, 467], [240, 467], [240, 356], [281, 356]] },
     { text: "Transform back: this is the watermarked noise.", at: [[612, 95], [958, 95], [958, 335], [612, 335]] },
     { text: "Generate the image from it, as usual.", at: [[958, 95], [1340, 95], [1340, 328], [958, 328]] },
     { text: "The image gets edited or attacked.", at: [[1185, 328], [1240, 328], [1240, 500], [1330, 500], [1330, 755], [1103, 755], [1103, 500], [1185, 500]] },
@@ -946,15 +1024,16 @@
       return l;
     });
     var stage = h("div", { class: "tr-reveal", role: "img", "aria-label": img.alt }, [base].concat(layers));
-    var back = h("button", { type: "button", class: "tr-btn", text: "back" });
-    var next = h("button", { type: "button", class: "tr-btn" });
-    var all = h("button", { type: "button", class: "tr-btn", text: "show all" });
+    // Plain text actions, like the post's other controls.
+    var back = h("button", { type: "button", class: "tr-link", text: "← back" });
+    var next = h("button", { type: "button", class: "tr-link" });
+    var all = h("button", { type: "button", class: "tr-link", text: "show all" });
     var text = h("p", { class: "tr-reveal-text", "aria-live": "polite" });
     function show(k) {
       shown = k;
       layers.forEach(function (l, i) { l.classList.toggle("tr-on", i < k); });
       back.disabled = k === 1; all.disabled = k === n;
-      next.textContent = k === n ? "start over" : "next";
+      next.textContent = k === n ? "↻ start over" : "next →";
       text.textContent = k + "/" + n + " · " + PIPE_STEPS[k - 1].text;
     }
     function advance() { show(shown === n ? 1 : shown + 1); }

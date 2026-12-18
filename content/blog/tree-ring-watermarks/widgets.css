@@ -39,8 +39,9 @@
 .tr-reveal .tr-reveal-part.tr-on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .tr-reveal .tr-reveal-part { transition: none; } }
 .tr-paper-fig .tr-reveal-text { margin: 0.7rem 0 0.5rem; min-height: 2.8em; font-size: 0.9rem; line-height: 1.4; }
-.tr-reveal-controls { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 0.8rem; }
-.tr-reveal-controls .tr-btn:disabled { opacity: 0.4; cursor: default; }
+.tr-reveal-controls { display: flex; justify-content: center; gap: 1.6rem; margin-bottom: 0.8rem; }
+.tr-reveal-controls .tr-link { margin-left: 0; }
+.tr-reveal-controls .tr-link:disabled { opacity: 0.3; cursor: default; }
 
 .tr-fig { margin: 0; text-align: center; }
 .tr-fig figcaption {
@@ -64,7 +65,7 @@
 .tr-canvas.tr-smooth { image-rendering: auto; }
 /* A map you can click to choose a point. */
 .tr-canvas.tr-pick { cursor: crosshair; }
-/* One map colour, shown inline in a sentence. */
+/* One map color, shown inline in a sentence. */
 .tr-swatch {
     display: inline-block;
     vertical-align: -0.12em;
@@ -100,7 +101,7 @@
 .tr-strength { display: flex; flex: 1 1 24rem; gap: 0.6rem; align-items: center; }
 
 /* Every slider is one neuron riding its edge: the range thumb is the neuron, and the edge is
-   solid up to it and faint after it. The thumb centre sits at p * (width - thumb) + thumb / 2,
+   solid up to it and faint after it. The thumb center sits at p * (width - thumb) + thumb / 2,
    so the solid edge and the lab's paper tick use the same formula. */
 .tr-neuron-track {
     --thumb: 22px;
@@ -181,23 +182,74 @@
 }
 .tr-chip:hover, .tr-btn:hover { border-color: var(--text-color); }
 
-/* Controls grouped under the panel they belong to (Fourier example). */
+/* A small action written as text, styled like the toggle words next to it (e.g. "↻ new key"). */
+.tr-link {
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: baseline;
+    cursor: pointer;
+    margin-left: 0.6rem;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--text-color);
+    font: inherit;
+    opacity: 0.7;
+}
+.tr-link:hover, .tr-link:focus-visible { opacity: 1; }
+.tr-link-icon { display: inline-block; transition: transform 0.35s ease; }
+/* The play / replay action above a figure. Only the refresh arrow turns on hover. */
+.tr-play-row { margin-bottom: 0.75rem; }
+/* Blue (from the maps' color scale) and not faded, so the animation is easy to find. */
+.tr-play, .tr-play:hover { margin-left: 0; color: #1d91c0; font-weight: 600; opacity: 1; }
+.tr-play:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.tr-play .tr-link-icon { width: 1em; text-align: center; }
+.tr-play:hover .tr-link-icon { transform: none; }
+.tr-link:hover .tr-link-icon { transform: rotate(180deg); }
+.tr-link:active .tr-link-icon { transform: rotate(360deg); transition-duration: 0.15s; }
+@media (prefers-reduced-motion: reduce) { .tr-link-icon { transition: none; } }
+
 .tr-paired { margin-top: 0.9rem; }
 .tr-group { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
 .tr-group .tr-slider { flex: none; }
 .tr-group .tr-val { min-width: 2.75rem; text-align: right; }
-.tr-seg-row { display: flex; gap: 0.6rem; align-items: center; }
-/* A two-way toggle: the chips joined into one pill. */
-.tr-seg {
-    flex-wrap: nowrap;
-    gap: 0;
-    border: 1px solid var(--divider-color);
-    border-radius: 999px;
-    padding: 2px;
+.tr-seg-row { display: flex; gap: 0.6rem; align-items: baseline; }
+/* A choice between a few words: plain text on the same line as its labels, the chosen word
+   underlined, the others slightly faded. No box and no animation. */
+.tr-seg { flex-wrap: nowrap; gap: 0.45rem; }
+/* A longer list of words (the attacks) may wrap onto a second line on narrow screens. */
+.tr-seg.tr-seg-wrap { flex-wrap: wrap; row-gap: 0.3rem; }
+/* A slash after each word but the last (so a wrapped line never starts with one), so "keep inside / outside the circle" reads as a choice. It is an
+   inline-block so the chosen word's underline does not run under it. */
+.tr-seg .tr-chip:not(:last-child)::after {
+    display: inline-block;
+    margin-left: 0.45rem;
+    content: "/";
+    color: var(--meta-color);
+    pointer-events: none;
 }
-.tr-seg .tr-chip { border-color: transparent; white-space: nowrap; }
+.tr-seg .tr-chip,
+.tr-seg .tr-chip:hover,
+.tr-seg .tr-chip.on {
+    transition: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--text-color);
+    font: inherit;
+    line-height: inherit;
+    white-space: nowrap;
+    opacity: 0.7;
+}
+.tr-seg .tr-chip:hover { opacity: 1; }
+.tr-seg .tr-chip.on {
+    opacity: 1;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.3em;
+}
 
-/* Labelled control rows (key embedding): labels share one column so the controls line up. */
+/* Labeled control rows (key embedding): labels share one column so the controls line up. */
 .tr-form { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.9rem; }
 .tr-form-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .tr-form .tr-slider-label { flex: none; width: 7.5rem; }
@@ -265,7 +317,7 @@
     font-size: 0.68rem;
     font-family: var(--sans-serif-font);
 }
-/* Neutral greys plus one accent: a blue from the YlGnBu colour map of the noise/Fourier panels marks what went wrong. */
+/* Neutral grays plus one accent: a blue from the YlGnBu color map of the noise/Fourier panels marks what went wrong. */
 .tr-verdict { border: 1px solid transparent; white-space: nowrap; }
 .tr-verdict.yes { background: var(--text-color-high-contrast); color: var(--background-color); }
 .tr-verdict.no { border-color: #1d91c0; background: transparent; color: #1d91c0; }
@@ -310,8 +362,24 @@
 @media (max-width: 720px) {
     .tr-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tr-paired { grid-template-columns: 1fr; } /* controls stack under both panels */
-    /* Labelled rows: each label goes on its own line above its controls. */
+    /* Labeled rows: each label goes on its own line above its controls. */
     .tr-form .tr-slider { flex-wrap: wrap; }
     .tr-form .tr-slider-label { width: 100%; }
     .tr-val { min-width: 0; }
 }
+
+/* The reading-progress loss curve (static/js/loss-curve.js) in this post's blue instead of the
+   site's orange. This file only loads on this post, so other pages keep the orange. */
+.lc-dot { fill: #1d91c0; }
+.lc-ghost { stroke: #1d91c0; }
+.lc-wrap.lc-min .lc-label { color: #1d91c0; }
+
+/* A phrase in the text that points at something in a figure above (hover, focus or tap). */
+.tr-hint {
+    cursor: pointer;
+    border-radius: 0.2em;
+    text-decoration: underline dashed #e8590c;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+}
+.tr-hint:hover, .tr-hint:focus-visible, .tr-hint.tr-hint-on { outline: none; color: #e8590c; }

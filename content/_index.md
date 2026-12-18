@@ -9,7 +9,7 @@ extra:
   experience:
     - role: "Graduate Course Assistant"
       org: "Johns Hopkins University"
-      when: "2026 – now"
+      when: "2026"
     - role: "Machine Learning Engineer"
       org: "National AI Center (AZBA)"
       when: "2025 – 2026"
@@ -18,4 +18,4 @@ extra:
       when: "2023 – 2025"
 ---
 
-Based in Baltimore, MD. MSE in Computer Science at Johns Hopkins and Graduate Course Assistant for Artificial Intelligence. Previously built [e-qanun.ai](https://www.e-qanun.ai/), Azerbaijan's national legal search platform, at the National AI Center.
+Based in Baltimore, MD. MSE in Computer Science at Johns Hopkins, where I was a Graduate Course Assistant for Artificial Intelligence. Previously built [e-qanun.ai](https://www.e-qanun.ai/), Azerbaijan's national legal search platform, at the National AI Center.
