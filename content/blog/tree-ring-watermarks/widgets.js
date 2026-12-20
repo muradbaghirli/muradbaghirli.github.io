@@ -548,8 +548,8 @@
   // vertical streak on the map (the post explains it).
   function widgetHow(root) {
     var n = 128, hn = n / 2, src = root.getAttribute("data-photo"), kx = 5, ky = -3;
-    var p1 = canvasEl(256, "1 · image"), p2 = canvasEl(256, "2 · stripes"),
-        p3 = canvasEl(256, "3 · multiplied"), p4 = canvasEl(256, "4 · Fourier map");
+    var p1 = canvasEl(256, "1. image"), p2 = canvasEl(256, "2. stripes"),
+        p3 = canvasEl(256, "3. multiplied"), p4 = canvasEl(256, "4. Fourier map");
     [p1, p2, p3].forEach(function (p) { p.canvas.classList.add("tr-smooth"); });
     p4.canvas.classList.add("tr-pick");
     var freq = slider("stripes", 0, 60, 1, 6);
@@ -749,10 +749,10 @@
 
   function widgetEmbed(root) {
     var type = "rings", r = 10, keySeed = KEY_SEED, noise = randn(N * N, LATENT_SEED);
-    var p1 = canvasEl(220, "1 · starting noise"), p2 = canvasEl(220, "2 · Fourier map"),
-        p3 = canvasEl(220, "3 · key written in the circle"), p4 = canvasEl(220, "4 · watermarked noise (inverse FFT)");
+    var p1 = canvasEl(220, "1. starting noise"), p2 = canvasEl(220, "2. Fourier map"),
+        p3 = canvasEl(220, "3. key written in the circle"), p4 = canvasEl(220, "4. watermarked noise (inverse FFT)");
     var typeChips = chips([{ value: "rings", label: "Rings" }, { value: "rand", label: "Rand" }, { value: "zeros", label: "Zeros" }], type, function (v) { type = v; draw(); });
-    var rad = slider("circle radius r", 3, 16, 1, r, function (v) { return v + " · " + countMask(v) + " values"; });
+    var rad = slider("circle radius r", 3, 16, 1, r, function (v) { return v + " (" + countMask(v) + " values)"; });
     var reseed = h("button", { type: "button", class: "tr-link", title: "draw a different random key" }, [h("span", { class: "tr-link-icon", "aria-hidden": "true", text: "↻" }), "new key"]);
     var stats = h("p", { class: "tr-stats" });
     root.appendChild(h("div", { class: "tr-row tr-four" }, [p1.fig, p2.fig, p3.fig, p4.fig]));
@@ -765,7 +765,6 @@
     root.appendChild(stats);
     function countMask(rr) { var m = trMask(N, rr), c = 0; for (var i = 0; i < m.length; i++) c += m[i]; return c; }
     function std(a) { var s = 0, q = 0; for (var i = 0; i < a.length; i++) { s += a[i]; q += a[i] * a[i]; } s /= a.length; return Math.sqrt(q / a.length - s * s); }
-    function circleEnergy(s, m) { var e = 0; for (var p = 0; p < N * N; p++) if (m[p]) e += s.re[p] * s.re[p] + s.im[p] * s.im[p]; return e; }
     function draw() {
       r = rad.get();
       var mask = trMask(N, r), key = makeKey(type, r, keySeed), w = embedKey(noise, key, mask);
@@ -774,13 +773,11 @@
       var c2 = drawField(p2.canvas, m0, N, rg[0], rg[1] + 0.5, { ylgnbu: true }); circleOverlay(c2, p2.canvas, N, r, null, TR_DY);
       var c3 = drawField(p3.canvas, m1, N, rg[0], rg[1] + 0.5, { ylgnbu: true }); circleOverlay(c3, p3.canvas, N, r, null, TR_DY);
       drawField(p4.canvas, w.noise, N, -3, 3, { ylgnbu: true });
-      // Energy in the circle after embedding, relative to the noise it replaced. Rings loses its
-      // imaginary part on the way back to real noise, so it keeps only part of it.
-      var kept = Math.round(100 * circleEnergy(spectrum(w.noise, N), mask) / circleEnergy(sp, mask));
-      stats.textContent = "Standard deviation of the noise: " + std(noise).toFixed(3) + " before, " + std(w.noise).toFixed(3) + " after. " +
-        (type === "zeros" ? "Zeros removes all the energy in the circle, so the noise drifts away from a normal Gaussian sample."
-          : type === "rand" ? "Rand swaps in values of the same kind, so the model sees what looks like ordinary noise."
-          : "Rings keeps only the real part of each ring value, so the circle now holds " + kept + "% of the energy it had.");
+      // Two lines: the numbers, then what they mean for the chosen key.
+      stats.replaceChildren("Standard deviation of the noise: " + std(noise).toFixed(3) + " before, " + std(w.noise).toFixed(3) + " after.", h("br"),
+        type === "zeros" ? "Zeros empties the circle, so the noise no longer looks ordinary."
+          : type === "rand" ? "Rand swaps in values of the same kind, so the noise still looks ordinary."
+          : "Rings keeps only the real part of each ring value.");
     }
     rad.input.addEventListener("input", draw);
     reseed.addEventListener("click", function () { keySeed = (keySeed * 7919 + 13) % 100000; draw(); });
@@ -790,12 +787,12 @@
   /* ================================================= widget: attack lab */
 
   var ATTACKS = {
-    rotation: { label: "Rotation", min: 0, max: 180, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v + "°"; },
-      fourier: "Rotating an image rotates its Fourier map by the same angle. Rings look the same at every angle; a random pattern does not." },
     jpeg: { label: "JPEG", min: 0, max: 95, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v === 0 ? "none" : "quality " + (100 - v); },
       fourier: "JPEG throws away fine detail first, which lives in the outer part of the Fourier map. The key sits at the center." },
     crop: { label: "Crop & scale", min: 0, max: 0.7, step: 0.01, value: 0, none: 0, paper: 0.25, unit: function (v) { return v === 0 ? "none" : "keep " + Math.round((1 - v) * 100) + "%" + (v >= 0.25 ? " (3:4 crop)" : ""); }, // milder crops keep the full height, so they are not 3:4
       fourier: "Cropping and stretching back zooms the image in. That squeezes the Fourier map toward the center, and it also slides the content sideways, which changes the phase of every Fourier value. Together they break the match with the key at stronger crops. DwtDct's block grid stops lining up after a few percent." },
+    rotation: { label: "Rotation", min: 0, max: 180, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v + "°"; },
+      fourier: "Rotating an image rotates its Fourier map by the same angle. Rings look the same at every angle. A random pattern does not." },
     blur: { label: "Blur", min: 0, max: 8, step: 0.25, value: 0, none: 0, paper: 4, unit: function (v) { return "radius " + v + " px"; },
       fourier: "Blur fades the outer, high-frequency part of the map. The low-frequency center, where the key lives, is barely touched." },
     noise: { label: "Noise", min: 0, max: 0.4, step: 0.01, value: 0, none: 0, paper: 0.1, unit: function (v) { return "σ = " + v.toFixed(2); },
@@ -1034,7 +1031,7 @@
       layers.forEach(function (l, i) { l.classList.toggle("tr-on", i < k); });
       back.disabled = k === 1; all.disabled = k === n;
       next.textContent = k === n ? "↻ start over" : "next →";
-      text.textContent = k + "/" + n + " · " + PIPE_STEPS[k - 1].text;
+      text.textContent = k + "/" + n + ": " + PIPE_STEPS[k - 1].text;
     }
     function advance() { show(shown === n ? 1 : shown + 1); }
     stage.addEventListener("click", advance);
