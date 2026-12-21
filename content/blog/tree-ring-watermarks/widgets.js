@@ -551,6 +551,7 @@
     var n = 128, hn = n / 2, src = root.getAttribute("data-photo"), kx = 5, ky = -3;
     var p1 = canvasEl(256, "1. image"), p2 = canvasEl(256, "2. stripes"),
         p3 = canvasEl(256, "3. multiplied"), p4 = canvasEl(256, "4. Fourier map");
+    p4.canvas.classList.add("tr-canvas-dark"); // the map builds up from black
     [p1, p2, p3].forEach(function (p) { p.canvas.classList.add("tr-smooth"); });
     p4.canvas.classList.add("tr-pick");
     var freq = slider("stripes", 0, 60, 1, 6);
@@ -700,7 +701,7 @@
     // 256 x 256: the image is shown large here, and 128 looked blurry. (512 is too slow to drag.)
     var n = 256, hn = n / 2, src = root.getAttribute("data-photo");
     var a = canvasEl(n, "image"), b = canvasEl(n, "Fourier map (log magnitude)");
-    a.canvas.classList.add("tr-smooth"); b.canvas.classList.add("tr-see-through");
+    a.canvas.classList.add("tr-smooth");
     var rot = slider("rotate", 0, 180, 1, 0, function (v) { return v + "°"; });
     var rad = slider("circle radius", 1, hn, 1, hn, function (v) { return v >= hn ? "all" : v; });
     var mode = "low";
@@ -797,13 +798,13 @@
     jpeg: { label: "JPEG", min: 0, max: 95, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v === 0 ? "none" : "quality " + (100 - v); },
       fourier: "JPEG throws away fine detail first, which lives in the outer part of the Fourier map. The key sits at the center." },
     crop: { label: "Crop", min: 0, max: 0.7, step: 0.01, value: 0, none: 0, paper: 0.25, unit: function (v) { return v === 0 ? "none" : "keep " + Math.round((1 - v) * 100) + "%"; },
-      fourier: "Cropping and stretching back zooms the image in. That squeezes the Fourier map toward the center, and it also slides the content sideways, which changes the phase of every Fourier value. Together they break the match with the key at stronger crops. DwtDct's block grid stops lining up after a few percent." },
+      fourier: "Cropping and stretching back zooms in. That squeezes the Fourier map toward the center and shifts every phase, so the key stops matching." },
     blur: { label: "Blur", min: 0, max: 8, step: 0.25, value: 0, none: 0, paper: 4, unit: function (v) { return "radius " + v + " px"; },
       fourier: "Blur fades the outer, high-frequency part of the map. The low-frequency center, where the key lives, is barely touched." },
     noise: { label: "Noise", min: 0, max: 0.4, step: 0.01, value: 0, none: 0, paper: 0.1, unit: function (v) { return "σ = " + v.toFixed(2); },
       fourier: "Pixel noise spreads evenly over every frequency, so it only adds a little error to each key value." },
     bright: { label: "Brightness", min: 0, max: 7, step: 0.05, value: 1, none: 1, paper: 6, unit: function (v) { return "×" + v.toFixed(2); },
-      fourier: "Brightness multiplies every pixel, so every Fourier value is scaled by the same factor. The rings keep their shape, but the detector compares them with a key of fixed size, so the match weakens steadily as the factor grows. DwtDct's bits live in exact value slots, which scaling (and clipping at white) moves." }
+      fourier: "Brightness scales every Fourier value by the same factor. The rings keep their shape but grow stronger, so they match the key less." }
   };
 
   function widgetAttackLab(root) {
@@ -837,7 +838,6 @@
     var img = canvasEl(300, "attacked image (what DwtDct has to read)");
     var lat = canvasEl(150, "attacked noise"), spec = canvasEl(150, "Fourier map");
     var zKey = canvasEl(96, "key", "tr-small"), zRec = canvasEl(96, "attacked", "tr-small"), zDiff = canvasEl(96, "difference", "tr-small");
-    [zKey, zRec, zDiff].forEach(function (z) { z.canvas.classList.add("tr-see-through"); });
     var trMetrics = h("div", { class: "tr-metrics" }), dwMetrics = h("div", { class: "tr-metrics" });
     var grid = h("div", { class: "tr-bits" });
     var readText = h("strong", { class: "tr-mono" });

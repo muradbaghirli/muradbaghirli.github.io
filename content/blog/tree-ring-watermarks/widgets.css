@@ -53,13 +53,10 @@
 }
 .tr-canvas {
     display: block;
-    background: #000;
     width: 100%;
     height: auto;
     image-rendering: pixelated;
 }
-/* Faded (removed) frequencies show the card behind them instead of black. */
-.tr-canvas.tr-see-through { background: transparent; }
 /* Photos and stripe patterns are shown smoothed; maps keep their hard pixels. */
 .tr-canvas.tr-smooth { image-rendering: auto; }
 /* A map you can click to choose a point. */
@@ -277,9 +274,15 @@
 .tr-card {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--divider-color);
+    border: 1.75px solid #d0d0d0;
     border-radius: 0.5rem;
     padding: 0.75rem;
+}
+/* The light theme's divider color nearly matches the widget background, so the cards use a
+   darker gray there. Dark mode keeps the usual divider color, which already shows well. */
+[data-theme='dark'] .tr-card { border-color: var(--divider-color); }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .tr-card { border-color: var(--divider-color); }
 }
 .tr-card > .tr-metrics {
     flex-wrap: nowrap; /* number and verdict always share one line */
@@ -407,3 +410,6 @@ article table th:nth-child(n+3), article table td:nth-child(n+3) { text-align: c
 
 /* Attack summary table: a cross (watermark lost) in the post's blue, like "watermark lost" in the lab. */
 .tr-x { color: #1d91c0; font-weight: 600; }
+
+/* The build-up Fourier map: parts not built yet show black. */
+.tr-canvas.tr-canvas-dark { background: #000; }

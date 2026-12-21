@@ -586,3 +586,10 @@ pre::before {
         font-weight: 600;
     }
 }
+
+// The post meta separator is a comma (config.toml): pull it against the date before it,
+// cancelling tabi's gap between items, so it reads "17th Dec 2026, 30 min read".
+.meta .separator {
+    margin-inline-start: -0.2rem;
+    margin-inline-end: 0.2rem;
+}

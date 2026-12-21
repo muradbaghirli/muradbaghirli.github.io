@@ -73,7 +73,7 @@ iine = false
 post_listing_date = "date"
 long_date_format = ""
 short_date_format = ""
-separator = "•"
+separator = ","
 
 # Cards (projects listing)
 enable_cards_tag_filtering = false

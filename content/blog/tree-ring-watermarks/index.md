@@ -5,6 +5,7 @@ description: "How Tree-Ring watermarks diffusion images by drawing rings in the 
 extra:
   local_image: "blog/tree-ring-watermarks/thumbnail.png"
   social_media_card: "social.jpg"
+  reading_time: 30
   katex: true
   toc: true
   stylesheets: ["blog/tree-ring-watermarks/widgets.css"]
