@@ -3,6 +3,8 @@ title: "Tree-Ring Watermarks: Why Transform Random Noise into Fourier Space?"
 date: 2026-12-17
 description: "How Tree-Ring watermarks diffusion images by drawing rings in the noise's Fourier transform, and why that survives edits a classic watermark doesn't."
 extra:
+  local_image: "blog/tree-ring-watermarks/thumbnail.png"
+  social_media_card: "social.jpg"
   katex: true
   toc: true
   stylesheets: ["blog/tree-ring-watermarks/widgets.css"]
@@ -45,7 +47,7 @@ So instead of generating the image and *then* watermarking it, as DwtDct does, T
 
 To detect: invert the image back to its noise (with an empty prompt, since you don't know the original one), take the Fourier transform, and check whether the rings inside the circle still match the key.
 
-The paper's overview figure shows the whole loop. Click on the figure to go through the steps.
+<span class="loss-spike" data-strength="0.5"></span>The paper's overview figure shows the whole loop. Click on the figure to go through the steps.
 
 <figure class="tr-paper-fig">
 <img class="dimmable-image" src="tree-ring-pipeline.webp" data-blank="tree-ring-pipeline-blank.webp" width="1600" height="909" loading="lazy" alt="Diagram of the Tree-Ring pipeline in three boxes. Generation: starting noise, FFT, a ring-shaped key written into the center of the Fourier map, inverse FFT, watermarked noise, then DDIM produces an image of a teddy bear in front of the US Capitol. Attack: the same image upside down and degraded. Detection: DDIM inversion and an FFT give a Fourier map with faint rings, and its distance to the key is compared with a threshold.">
@@ -74,7 +76,7 @@ Each pattern is measured twice, a quarter stripe apart, and those two numbers te
 
 The figure draws the stripes at that best position. Panel 3 is the image multiplied by the stripes, with gray meaning zero, and the sum of all its pixels becomes one point on the map. Repeat that for every pattern and the map is complete. When the figure comes into view, it does exactly that: it builds the whole map in ten seconds, from the center outward (press **build again** to replay it). Then choose a stripe pattern with the sliders, or click anywhere on the map.
 
-The maps here, and the noise further down, use a blue-to-yellow color scale like the one in the paper's figures. Here dark blue means small values and pale yellow large ones.
+<span class="loss-spike" data-strength="0.5"></span>The maps here, and the noise further down, use a blue-to-yellow color scale like the one in the paper's figures. Here dark blue means small values and pale yellow large ones.
 
 <div class="tr-widget" data-widget="fourier-how" data-photo="baku-blue-jay.jpg"><p>Interactive figure: needs JavaScript.</p></div>
 
@@ -133,7 +135,7 @@ The p-value is the chance that an image without the watermark would match the ke
 
 The Rings / Rand switch changes which key is hidden. With Rings the difference is never all dark blue, even with no attack, because only the real part of each ring value was written into the noise. The imaginary part is missing from the start. The Tree-Ring side is also simulated: no diffusion model runs in your browser, so the attack is applied straight to the noise (more on that below the lab). The image on the right still shows what each attack does to a picture.
 
-Every attack starts switched off, so both watermarks are found. The "paper" mark on each slider shows the strength used in the paper's benchmark.
+<span class="loss-spike" data-strength="1.1"></span>Every attack starts switched off, so both watermarks are found. The "paper" mark on each slider shows the strength used in the paper's benchmark.
 
 <div class="tr-widget" data-widget="attack-lab" data-photo="baku-blue-jay.jpg"><p>Interactive figure: needs JavaScript.</p></div>
 
@@ -193,11 +195,11 @@ Tree-Ring is from 2023, which is a long time ago in this field. Its core move, h
 
 **Better keys.** [RingID](https://arxiv.org/abs/2404.14055) (ECCV 2024) makes Tree-Ring reliable at telling which user made an image, when the company running the model gives each user their own key, even after common edits like rotation or JPEG compression. [Gaussian Shading](https://arxiv.org/abs/2404.04956) (CVPR 2024) drops the rings and encodes bits by choosing which half of the Gaussian each noise value comes from, so the noise is indistinguishable from ordinary Gaussian noise. [PRC watermarks](https://arxiv.org/abs/2410.07369) (ICLR 2025) go further: they are designed so that, without the key, no efficient algorithm can tell watermarked images from ordinary ones, even after seeing many of them.
 
-**Attacks.** The inversion that makes detection possible also helps attackers. From a single watermarked image, [Müller et al.](https://arxiv.org/abs/2412.03283) (CVPR 2025) forge or remove the watermark using an unrelated public model, and [later work](https://arxiv.org/abs/2504.20111) does it with only a similar VAE. [A Crack in the Bark](https://arxiv.org/abs/2506.10502) (USENIX Security 2025) removes Tree-Ring using the model's public VAE. The first two also break Gaussian Shading, which has no rings, so the ring shape is not the weak point. The detector only checks the noise it recovers, so an attacker can adjust an image until that noise matches the key, or until it no longer does. [Yang et al.](https://proceedings.neurips.cc/paper_files/paper/2024/hash/67b2e2e895380fa6acd537c2894e490e-Abstract.html) (NeurIPS 2024) needed no model at all: averaging many Tree-Ring images exposes the shared ring pattern, which can then be subtracted to remove the watermark or added to forge it.
+**Attacks.** The inversion that makes detection possible also helps attackers: the detector only checks the noise it recovers, so an attacker can adjust an image until that noise matches the key, or stops matching. From a single watermarked image, [Müller et al.](https://arxiv.org/abs/2412.03283) (CVPR 2025) forge or remove the watermark using an unrelated public model. [Jain et al.](https://arxiv.org/abs/2504.20111) (2025) need only a similar VAE, and [A Crack in the Bark](https://arxiv.org/abs/2506.10502) (USENIX Security 2025) removes Tree-Ring using the model's public VAE. The first two also break Gaussian Shading, so the rings aren't the weak point. [Yang et al.](https://proceedings.neurips.cc/paper_files/paper/2024/hash/67b2e2e895380fa6acd537c2894e490e-Abstract.html) (NeurIPS 2024) needed no model at all: averaging many Tree-Ring images reveals the shared pattern, which can be subtracted to remove the watermark or added to forge it.
 
-**Avoiding inversion.** Inversion takes as long as generation. Methods such as [GROW](https://openaccess.thecvf.com/content/CVPR2026/papers/Luo_GROW_Watermark_Generation_with_Progressive_Guidance_for_Diffusion_Models_CVPR_2026_paper.pdf) (CVPR 2026) instead guide the generation toward a watermark that can be read without inverting.
+**Avoiding inversion.** Inversion takes as long as generation. Methods such as [GROW](https://openaccess.thecvf.com/content/CVPR2026/html/Luo_GROW_Watermark_Generation_with_Progressive_Guidance_for_Diffusion_Models_CVPR_2026_paper.html) (CVPR 2026) instead guide the generation toward a watermark that can be read without inverting.
 
-<span id="loss-minimum"></span>**What is deployed.** Large providers use learned pixel watermarks instead. Google's [SynthID](https://arxiv.org/abs/2510.09263), the watermark in the blue jay image, is a learned version of the DwtDct idea: one network adds the mark to the finished image, another reads it back, and both are trained on edited images. Google says it has marked [over 180 billion images and videos](https://blog.google/intl/en-africa/products/explore-get-answers/were-making-it-easier-to-identify-ai-generated-content-globally/). Meta's [Video Seal](https://github.com/facebookresearch/videoseal) works the same way. Both are often paired with [C2PA](https://c2pa.org/) content credentials, signed metadata that records where an image came from.
+<span id="loss-minimum"></span>**What is deployed.** Large providers use learned pixel watermarks instead. Google's [SynthID](https://arxiv.org/abs/2510.09263), the watermark in the blue jay image, is a learned version of the DwtDct idea: one network adds the mark to the finished image, another reads it back, and both are trained on edited images. Google says it has marked [over 180 billion images and videos](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synth-id-ai-content/).
 
 None of this makes Tree-Ring's main lesson outdated. Every method above still has to answer, by design or by training, the question this post started with: in which space do common edits act predictably, so that a signal written there survives them?
 
@@ -210,6 +212,6 @@ This post is based on my presentation of the paper for the course "Generative Vi
 - Wen, Kirchenbauer, Geiping, Goldstein. [Tree-Ring Watermarks: Fingerprints for Diffusion Images that are Invisible and Robust](https://arxiv.org/abs/2305.20030). NeurIPS 2023. [Code](https://github.com/YuxinWenRick/tree-ring-watermark).
 - [invisible-watermark](https://github.com/ShieldMnt/invisible-watermark), the library whose DwtDct method the attack lab follows, as documented.
 - Pipeline figure: Figure 1 of Wen et al., from the official repository (MIT license, © 2023 Yuxin Wen), resized, split into steps, with the background removed.
-- Blue jay image: generated by the author with Nano Banana 3, cropped to a square.
+- Blue jay image: generated by me with Nano Banana 3, cropped to a square.
 
 <script src="widgets.js" defer></script>

@@ -6,7 +6,7 @@ extra:
   local_image: "projects/sentence-boundary-detection/feature.svg"
   toc: true
   short_title: "Legal Sentence Boundary Detection"
-  summary: "Splitting Azerbaijani legal text into sentences at 0.958 F1, served in 3ms on Triton FIL."
+  summary: "Fast, tree-based sentence boundary detection for Azerbaijani legal text: 0.958 F1 at 3ms per request."
 ---
 
 *Status: **Complete** · Nov 2025 – Jan 2026 · [GitHub](https://github.com/muradbaghirli/SentenceBoundaryDetection)*

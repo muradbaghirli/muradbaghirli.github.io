@@ -19,6 +19,11 @@
  *
  *   <span class="loss-spike"></span>
  *
+ * A marker spikes as high as a hard section. Give it data-strength to change that, for example
+ * 0.5 for a slight spike or 1.8 for a strong one:
+ *
+ *   <span class="loss-spike" data-strength="0.5"></span>
+ *
  * By default the minimum is reached at the end of the article. To reach it earlier (say, before
  * the credits and references), put an empty marker where the reader should hit the minimum:
  *
@@ -200,11 +205,12 @@
       // Rebuild the curve when the layout (section positions) changes, e.g. after images load.
       var k = kneeMark ? progressAt(kneeMark.getBoundingClientRect().top + window.scrollY, start, end) : 0.12;
       var extra = spikeMarks.map(function (m) { return progressAt(m.getBoundingClientRect().top + window.scrollY, start, end); });
+      var extraD = spikeMarks.map(function (m) { var v = parseFloat(m.getAttribute("data-strength")); return isNaN(v) ? 1 : v; });
       var lk = ts.concat(extra).map(function (x) { return x.toFixed(3); }).join(",") + "|" + k.toFixed(3);
       if (lk !== layoutKey) {
         layoutKey = lk;
         loss = makeLoss(ts.map(function (t, i) { return { t: t, d: difficulty[i] }; }).filter(function (s) { return s.d > 0; })
-          .concat(extra.map(function (t) { return { t: t, d: 1 }; })), k);
+          .concat(extra.map(function (t, i) { return { t: t, d: extraD[i] }; })), k);
         rest.setAttribute("d", pathFor(0, 1));
         marks.forEach(function (m, i) {
           var q = point(ts[i]);
