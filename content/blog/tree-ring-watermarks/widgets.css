@@ -413,3 +413,10 @@ article table th:nth-child(n+3), article table td:nth-child(n+3) { text-align: c
 
 /* The build-up Fourier map: parts not built yet show black. */
 .tr-canvas.tr-canvas-dark { background: #000; }
+
+/* Results table on phones: smaller text and padding so it fits the column. If a very narrow
+   screen still can't fit it, the table scrolls sideways on its own instead of widening the page. */
+@media (max-width: 600px) {
+    article table { display: block; max-width: 100%; overflow-x: auto; }
+    article table th, article table td { font-size: 0.85rem; padding-inline: 6px; }
+}
