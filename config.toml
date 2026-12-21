@@ -102,3 +102,9 @@ allowed_domains = [
     { directive = "script-src", domains = ["'self'"] },
     { directive = "style-src", domains = ["'self'"] },
 ]
+
+# Visitor stats: https://muradbaghirli.goatcounter.com (tabi adds the script and the CSP domains).
+# To stop counting your own visits, open https://muradbaghirli.com/#toggle-goatcounter once per browser.
+[extra.analytics]
+service = "goatcounter"
+id = "muradbaghirli"

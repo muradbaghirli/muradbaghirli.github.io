@@ -310,17 +310,16 @@
     font-family: var(--mono-font, monospace);
 }
 .tr-metric { color: var(--text-color-high-contrast); }
+/* The verdict is plain bold text, like the other text controls: the normal text color when the
+   watermark is found, the post's blue (from the YlGnBu color map) when it is lost. */
 .tr-verdict {
-    border-radius: 999px;
-    padding: 0.05rem 0.5rem;
     font-weight: 600;
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     font-family: var(--sans-serif-font);
+    white-space: nowrap;
 }
-/* Neutral grays plus one accent: a blue from the YlGnBu color map of the noise/Fourier panels marks what went wrong. */
-.tr-verdict { border: 1px solid transparent; white-space: nowrap; }
-.tr-verdict.yes { background: var(--text-color-high-contrast); color: var(--background-color); }
-.tr-verdict.no { border-color: #1d91c0; background: transparent; color: #1d91c0; }
+.tr-verdict.yes { color: var(--text-color-high-contrast); }
+.tr-verdict.no { color: #1d91c0; }
 
 .tr-bits {
     display: grid;
@@ -383,3 +382,29 @@
     text-underline-offset: 0.25em;
 }
 .tr-hint:hover, .tr-hint:focus-visible, .tr-hint.tr-hint-on { outline: none; color: #e8590c; }
+
+/* fourier-how: sliders fade while the build animation runs, and come back on hover or focus */
+.tr-form.tr-faded { opacity: 0.4; transition: opacity 0.2s; }
+.tr-form.tr-faded:hover, .tr-form.tr-faded:focus-within { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tr-form.tr-faded { transition: none; } }
+
+/* A value without a unit, next to one with "°": an invisible "°" keeps the digits lined up. */
+.tr-val-unitpad::after { content: "°"; visibility: hidden; }
+
+/* The attack summary table in the post: left-aligned, so short phrases scan easily. */
+article table th, article table td { text-align: left; }
+/* The ✓/✗ result columns (3 to 5) are centered. */
+article table th:nth-child(n+3), article table td:nth-child(n+3) { text-align: center; }
+
+/* Attack lab strength slider: the attack name and the value get fixed widths (sized for
+   "Brightness" and "radius 7.75 px"), so the slider keeps one length across attacks and values. */
+.tr-steady .tr-slider-label { min-width: 5.6rem; }
+.tr-steady .tr-val, .tr-steady .tr-val:empty { min-width: 14ch; }
+@media (max-width: 720px) {
+    /* On phones the attack name goes on its own line, so the slider keeps a usable length. */
+    .tr-steady { flex-wrap: wrap; }
+    .tr-steady .tr-slider-label { width: 100%; }
+}
+
+/* Attack summary table: a cross (watermark lost) in the post's blue, like "watermark lost" in the lab. */
+.tr-x { color: #1d91c0; font-weight: 600; }

@@ -131,6 +131,12 @@ header {
     font-family: var(--sans-serif-font);
 }
 
+// Jumping to a heading lands it below the sticky header (plus room for the fade under it).
+// --header-h is measured by static/js/header-offset.js. 4.5rem is the fallback without it.
+html {
+    scroll-padding-top: calc(var(--header-h, 4.5rem) + 1rem);
+}
+
 // The blur and tint live on a layer that runs a little past the header and fades
 // out at the bottom, so the bar melts into the page instead of ending on a hard line.
 header::before {

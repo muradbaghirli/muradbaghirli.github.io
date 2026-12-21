@@ -216,9 +216,10 @@
     return o;
   }
   // Like torchvision's RandomResizedCrop(scale=(area, area), ratio=(3/4, 3/4)), the paper's
-  // crop & scale attack: a 3:4 (width:height) crop covering `area` of the image, at a fixed
-  // position (pos = where in the free space it sits), stretched back to n x n.
-  var CROP_RATIO = 0.75, CROP_POS = 0.5;
+  // crop & scale attack: a 3:4 (width:height) crop covering `area` of the image, stretched back
+  // to n x n. The benchmark picks a random position. The lab keeps one fixed position, the left
+  // edge (pos = where in the free space it sits: 0 = left/top, 1 = right/bottom).
+  var CROP_RATIO = 0.75, CROP_POS = 0;
   function cropScale(a, n, area) {
     var hf = Math.min(1, Math.sqrt(area / CROP_RATIO)), wf = hf < 1 ? Math.sqrt(area * CROP_RATIO) : area;
     var cw = wf * n, ch = hf * n, ox = (n - cw) * CROP_POS, oy = (n - ch) * CROP_POS, o = new Float64Array(n * n);
@@ -554,6 +555,7 @@
     p4.canvas.classList.add("tr-pick");
     var freq = slider("stripes", 0, 60, 1, 6);
     var dir = slider("direction", 0, 359, 1, 31, function (v) { return v + "°"; });
+    freq.el.querySelector(".tr-val").classList.add("tr-val-unitpad"); // reserve the "°" width, so both numbers line up
     var num = h("strong", { class: "tr-mono" }), swatch = h("span", { class: "tr-swatch" });
     var playIcon = h("span", { class: "tr-link-icon", "aria-hidden": "true", text: "▶" }), playText = document.createTextNode("build the map");
     var play = h("button", { type: "button", class: "tr-link tr-play" }, [playIcon, playText]);
@@ -561,7 +563,8 @@
     var progress = h("p", { class: "tr-stats", hidden: "" });
     root.appendChild(h("div", { class: "tr-play-row" }, [play]));
     root.appendChild(h("div", { class: "tr-row tr-four" }, [p1.fig, p2.fig, p3.fig, p4.fig]));
-    root.appendChild(h("div", { class: "tr-form tr-form-even" }, [freq.el, dir.el]));
+    var form = h("div", { class: "tr-form tr-form-even" }, [freq.el, dir.el]);
+    root.appendChild(form);
     root.appendChild(stats); root.appendChild(progress);
     var lum = null, sp = null, mag = null, lo = 0, hi = 1;
     var hidden = null; // while the build animation runs: 1 = map point not measured yet
@@ -608,6 +611,7 @@
       if (!order) buildOrder();
       saved = [kx, ky]; hidden = new Uint8Array(n * n).fill(1);
       stats.hidden = true; progress.hidden = false;
+      form.classList.add("tr-faded"); // the sliders are not in charge during the build (moving one still stops it)
       playIcon.textContent = "■"; playText.textContent = "stop";
       var t0 = performance.now(), shown = 0;
       (function frame(now) {
@@ -626,6 +630,7 @@
       if (restore && saved) { kx = saved[0]; ky = saved[1]; }
       saved = null;
       stats.hidden = false; progress.hidden = true;
+      form.classList.remove("tr-faded");
       playIcon.textContent = "↻"; playText.textContent = "build again";
       draw();
     }
@@ -787,12 +792,12 @@
   /* ================================================= widget: attack lab */
 
   var ATTACKS = {
+    rotation: { label: "Rotation", min: 0, max: 180, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v + "°"; },
+      fourier: "Rotating an image rotates its Fourier map by the same angle. Rings look almost the same at every angle. A random pattern does not." },
     jpeg: { label: "JPEG", min: 0, max: 95, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v === 0 ? "none" : "quality " + (100 - v); },
       fourier: "JPEG throws away fine detail first, which lives in the outer part of the Fourier map. The key sits at the center." },
-    crop: { label: "Crop & scale", min: 0, max: 0.7, step: 0.01, value: 0, none: 0, paper: 0.25, unit: function (v) { return v === 0 ? "none" : "keep " + Math.round((1 - v) * 100) + "%" + (v >= 0.25 ? " (3:4 crop)" : ""); }, // milder crops keep the full height, so they are not 3:4
+    crop: { label: "Crop", min: 0, max: 0.7, step: 0.01, value: 0, none: 0, paper: 0.25, unit: function (v) { return v === 0 ? "none" : "keep " + Math.round((1 - v) * 100) + "%"; },
       fourier: "Cropping and stretching back zooms the image in. That squeezes the Fourier map toward the center, and it also slides the content sideways, which changes the phase of every Fourier value. Together they break the match with the key at stronger crops. DwtDct's block grid stops lining up after a few percent." },
-    rotation: { label: "Rotation", min: 0, max: 180, step: 1, value: 0, none: 0, paper: 75, unit: function (v) { return v + "°"; },
-      fourier: "Rotating an image rotates its Fourier map by the same angle. Rings look the same at every angle. A random pattern does not." },
     blur: { label: "Blur", min: 0, max: 8, step: 0.25, value: 0, none: 0, paper: 4, unit: function (v) { return "radius " + v + " px"; },
       fourier: "Blur fades the outer, high-frequency part of the map. The low-frequency center, where the key lives, is barely touched." },
     noise: { label: "Noise", min: 0, max: 0.4, step: 0.01, value: 0, none: 0, paper: 0.1, unit: function (v) { return "σ = " + v.toFixed(2); },
@@ -809,8 +814,8 @@
     // The hidden message: 4 ASCII characters = 32 bits, 8 per character, most significant bit first.
     var MESSAGE = "Baku";
     var bits = (function () { var b = []; for (var c = 0; c < 4; c++) for (var k = 7; k >= 0; k--) b.push((MESSAGE.charCodeAt(c) >> k) & 1); return b; })();
-    function asText(bs) { // 32 bits -> 4 characters; anything outside printable ASCII shows as "·"
-      var t = ""; for (var c = 0; c < 4; c++) { var v = 0; for (var k = 0; k < 8; k++) v = 2 * v + bs[8 * c + k]; t += v >= 32 && v <= 126 ? String.fromCharCode(v) : "·"; }
+    function asText(bs) { // 32 bits -> 4 characters; anything outside printable ASCII shows as "?"
+      var t = ""; for (var c = 0; c < 4; c++) { var v = 0; for (var k = 0; k < 8; k++) v = 2 * v + bs[8 * c + k]; t += v >= 32 && v <= 126 ? String.fromCharCode(v) : "?"; }
       return t;
     }
     var pixNoise = [randn(IMG * IMG, 11), randn(IMG * IMG, 12), randn(IMG * IMG, 13)];
@@ -821,6 +826,7 @@
     var attackChips = chips(Object.keys(ATTACKS).map(function (k) { return { value: k, label: ATTACKS[k].label }; }), attack, function (v) { attack = v; resetSlider(); run(); });
     attackChips.el.classList.add("tr-seg", "tr-seg-wrap"); // plain words, like the other toggles
     var strength = slider("strength", 0, 1, 0.01, 0, null);
+    strength.el.classList.add("tr-steady"); // fixed label and value widths: the slider keeps its length across attacks
     var paperTick = h("span", { class: "tr-paper-tick", "aria-hidden": "true" }); // the paper's strength, on the edge
     strength.track.appendChild(paperTick);
     var keyChips = chips([{ value: "rings", label: "Rings" }, { value: "rand", label: "Rand" }], keyType, function (v) { keyType = v; run(); });
