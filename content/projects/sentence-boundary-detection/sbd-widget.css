@@ -1,0 +1,245 @@
+/* Interactive feature figure on the sentence boundary detection page (sbd-widget.js), drawn in
+   the style of the original Excalidraw diagram. Font: Excalifont, SIL OFL 1.1 (excalifont-OFL.txt).
+   The base file has Latin, the second adds ğ ı ş İ Ğ Ş, the third adds Ə ə. */
+@font-face {
+    font-family: "Excalifont";
+    src: url("excalifont-latin.woff2") format("woff2");
+    font-display: swap;
+}
+@font-face {
+    font-family: "Excalifont";
+    src: url("excalifont-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-017F;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Excalifont";
+    src: url("excalifont-schwa.woff2") format("woff2");
+    unicode-range: U+018F, U+0259;
+    font-display: swap;
+}
+
+/* Colors of the original diagram (dark mode), with matching darker inks for light mode. */
+.sbd-widget {
+    --sbd-text: #1e1e1e;
+    --sbd-muted: #6e757c;
+    --sbd-letter: #4263eb;
+    --sbd-letter-ink: #6741d9;
+    --sbd-ws: #868e96;
+    --sbd-term: #e8590c;
+    --sbd-term-fill: #fff4e6;
+    --sbd-flag: #2b8a3e;
+    --sbd-flag-fill: #d3f9d8;
+    --sbd-no: #e03131;
+    --sbd-yes: #2b8a3e;
+}
+[data-theme='dark'] .sbd-widget {
+    --sbd-text: #d3d3d3;
+    --sbd-muted: #949aa0;
+    --sbd-letter: #7f9bff;
+    --sbd-letter-ink: #b595ff;
+    --sbd-ws: #6e757c;
+    --sbd-term: #f17634;
+    --sbd-term-fill: #362600;
+    --sbd-flag: #31a783;
+    --sbd-flag-fill: #00422b;
+    --sbd-no: #ff8383;
+    --sbd-yes: #31a783;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .sbd-widget {
+        --sbd-text: #d3d3d3;
+        --sbd-muted: #949aa0;
+        --sbd-letter: #7f9bff;
+        --sbd-letter-ink: #b595ff;
+        --sbd-ws: #6e757c;
+        --sbd-term: #f17634;
+        --sbd-term-fill: #362600;
+        --sbd-flag: #31a783;
+        --sbd-flag-fill: #00422b;
+        --sbd-no: #ff8383;
+        --sbd-yes: #31a783;
+    }
+}
+
+.sbd-widget {
+    margin: 2.5rem 0;
+    font-family: "Excalifont", var(--sans-serif-font);
+    color: var(--sbd-text);
+    font-size: 1rem;
+    line-height: 1.35;
+}
+.sbd-widget p { margin: 0; line-height: 1.35; }
+/* The page styles paragraphs with its own font. Keep everything in the hand-drawn font. */
+.sbd-widget, .sbd-widget * { font-family: "Excalifont", var(--sans-serif-font) !important; }
+.sbd-widget { overflow-x: clip; }
+
+/* Hand-drawn boxes: 2px strokes with uneven corners. */
+.sbd-dot-box, .sbd-cell, .sbd-flag, .sbd-key {
+    border: 2px solid;
+    border-radius: 9px 7px 10px 6px / 7px 10px 6px 9px;
+}
+
+.sbd-step-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.sbd-step { color: var(--sbd-muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.95rem; }
+.sbd-example { text-transform: none; letter-spacing: 0; }
+.sbd-aside { color: var(--sbd-muted); font-size: 0.85rem; }
+.sbd-widget .sbd-step:not(:first-child) { margin-top: 0.4rem; }
+
+/* 1. The sentence. */
+.sbd-sentence {
+    margin: 1.1rem 0 0;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    word-spacing: 0.08em;
+}
+.sbd-word { white-space: nowrap; display: inline-block; margin-bottom: 2.6rem; }
+.sbd-dot {
+    position: relative;
+    display: inline-block;
+    margin: 0 0.1em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    vertical-align: baseline;
+}
+.sbd-dot-box {
+    display: inline-block;
+    padding: 0.05em 0.2em;
+    border-color: var(--sbd-term);
+    color: var(--sbd-term);
+    background: transparent;
+    transition: background-color 0.15s;
+}
+.sbd-dot:hover .sbd-dot-box { background: var(--sbd-term-fill); }
+.sbd-dot.sbd-on .sbd-dot-box { background: var(--sbd-term-fill); border-width: 3px; }
+.sbd-dot:focus-visible { outline: none; }
+.sbd-dot:focus-visible .sbd-dot-box { outline: 2px dashed var(--sbd-term); outline-offset: 3px; }
+.sbd-stem {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 2px;
+    height: 1rem;
+    background: var(--sbd-muted);
+}
+.sbd-verdict {
+    position: absolute;
+    top: calc(100% + 1.1rem);
+    left: 50%;
+    transform: translateX(-30%);
+    white-space: nowrap;
+    font-size: 0.95rem;
+}
+.sbd-yes { color: var(--sbd-yes); }
+.sbd-no { color: var(--sbd-no); }
+.sbd-dot .sbd-stem { background: var(--sbd-yes); }
+.sbd-dot:has(.sbd-no) .sbd-stem { background: var(--sbd-no); }
+
+/* 2. The vector: window and flags side by side, each under a bracket. */
+.sbd-vec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+    margin-top: 1rem;
+    align-items: start;
+}
+.sbd-brackets { display: grid; grid-template-columns: 9fr 1fr 9fr; gap: 0.25rem; margin-bottom: 0.45rem; text-align: center; }
+.sbd-part-flags { max-width: 26rem; padding-right: 5rem; box-sizing: content-box; }
+.sbd-part-flags .sbd-brackets { grid-template-columns: 1fr; }
+.sbd-br, .sbd-br-cand { font-size: 0.95rem; color: var(--sbd-text); }
+.sbd-br {
+    /* a bracket: label above a line with ticks at both ends */
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--sbd-muted);
+    position: relative;
+}
+.sbd-br::before, .sbd-br::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    width: 2px;
+    height: 0.5rem;
+    background: var(--sbd-muted);
+}
+.sbd-br::before { left: 0; }
+.sbd-br::after { right: 0; }
+.sbd-br-cand { color: var(--sbd-term); align-self: end; padding-bottom: 0.4rem; }
+
+.sbd-cells { display: grid; gap: 0.25rem; }
+.sbd-win { grid-template-columns: repeat(19, minmax(0, 1fr)); }
+.sbd-flagrow { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+
+.sbd-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.35rem 0 0.3rem;
+    min-width: 0;
+}
+.sbd-ch { font-size: 1.15rem; line-height: 1.2; min-height: 1.2em; }
+.sbd-code { font-size: 0.85rem; line-height: 1.3; }
+.sbd-letter { border-color: var(--sbd-letter); color: var(--sbd-letter-ink); }
+.sbd-ws { border-color: var(--sbd-ws); color: var(--sbd-muted); }
+.sbd-term { border-color: var(--sbd-term); color: var(--sbd-term); border-width: 3px; }
+.sbd-out { border-color: var(--sbd-ws); border-style: dashed; color: var(--sbd-muted); opacity: 0.7; }
+
+.sbd-flag-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.sbd-flag {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 0;
+    font-size: 1.2rem;
+    border-color: var(--sbd-flag);
+}
+.sbd-flag-on { background: var(--sbd-flag-fill); }
+.sbd-flag.sbd-flag-diff { border-color: var(--sbd-term); border-width: 3px; }
+/* Flag names hang diagonally below their boxes, as in the original. */
+.sbd-flag-lab { height: 7.2rem; width: 100%; position: relative; }
+.sbd-flag-name {
+    position: absolute;
+    top: 0.5rem;
+    left: 35%;
+    transform-origin: 0 0;
+    transform: rotate(55deg);
+    white-space: nowrap;
+    font-size: 0.85rem;
+    color: var(--sbd-muted);
+}
+.sbd-flag-name.sbd-flag-diff { color: var(--sbd-term); }
+
+.sbd-caption { margin-top: 0.55rem !important; text-align: center; font-size: 0.95rem; }
+.sbd-note { margin-top: 0.4rem !important; font-size: 1.05rem; }
+
+.sbd-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2rem;
+    margin-top: 1.6rem;
+    font-size: 0.95rem;
+}
+.sbd-legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sbd-key { display: inline-block; width: 1rem; height: 1rem; }
+.sbd-key-letter { border-color: var(--sbd-letter); }
+.sbd-key-ws { border-color: var(--sbd-ws); }
+.sbd-key-term { border-color: var(--sbd-term); background: var(--sbd-term-fill); }
+.sbd-key-flag { border-color: var(--sbd-flag); background: var(--sbd-flag-fill); }
+.sbd-small { margin-top: 0.6rem !important; color: var(--sbd-muted); font-size: 0.9rem; }
+
+/* Narrow screens: flags go under the window, and everything shrinks a little. */
+@media (max-width: 760px) {
+    .sbd-part-flags { max-width: none; padding-right: 0; margin-right: 4.5rem; }
+    .sbd-sentence { font-size: 1.25rem; }
+    .sbd-cells { gap: 2px; }
+    .sbd-cell { padding: 0.25rem 0 0.2rem; border-width: 1.5px; }
+    .sbd-ch { font-size: 0.85rem; }
+    .sbd-code { font-size: 0.62rem; }
+    .sbd-br, .sbd-br-cand { font-size: 0.8rem; }
+    .sbd-step-row { display: block; }
+    .sbd-aside { margin-top: 0.3rem !important; }
+}

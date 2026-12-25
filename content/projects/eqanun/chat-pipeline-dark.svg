@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 1090" width="680" height="1090" role="img" aria-label="Legal chat pipeline" font-family="Arial, Helvetica, sans-serif">
+<rect x="210.0" y="8.0" width="260.0" height="62.0" rx="6" fill="#dedfe1" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="27.2" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Question</text>
+<text x="340.0" y="44.2" text-anchor="middle" fill="#4a4f55" font-size="11.5">&quot;taksi yerinde saxladim&quot;</text>
+<text x="340.0" y="59.7" text-anchor="middle" fill="#4a4f55" font-size="11.5">(I parked in a taxi spot)</text>
+<line x1="340.0" y1="72.0" x2="340.0" y2="89.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,96.0 343.7,87.8 336.3,87.8" fill="#b8bcc0"/>
+<rect x="210.0" y="98.0" width="260.0" height="54.0" rx="6" fill="#c8d0ec" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="121.0" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Clean up</text>
+<text x="340.0" y="137.9" text-anchor="middle" fill="#4a4f55" font-size="11.5">normalize, strip, cap the length</text>
+<line x1="340.0" y1="154.0" x2="340.0" y2="171.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,178.0 343.7,169.8 336.3,169.8" fill="#b8bcc0"/>
+<rect x="210.0" y="180.0" width="260.0" height="70.0" rx="6" fill="#ecd2b0" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="203.2" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Validate and restate</text>
+<text x="340.0" y="220.2" text-anchor="middle" fill="#4a4f55" font-size="11.5">LLM: is it a legal question?</text>
+<text x="340.0" y="235.7" text-anchor="middle" fill="#4a4f55" font-size="11.5">then write it two ways</text>
+<line x1="473.0" y1="215.0" x2="520.0" y2="215.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="527.0,215.0 518.8,211.3 518.8,218.7" fill="#b8bcc0"/>
+<text x="498.5" y="206.0" text-anchor="middle" fill="#a3a8ad" font-size="10.5">no</text>
+<rect x="530.0" y="188.0" width="136.0" height="54.0" rx="6" fill="#dedfe1" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="598.0" y="210.9" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Rejected</text>
+<text x="598.0" y="227.9" text-anchor="middle" fill="#4a4f55" font-size="11.5">fixed reply</text>
+<line x1="340.0" y1="250.0" x2="340.0" y2="274.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="170.0" y1="274.0" x2="510.0" y2="274.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="170.0" y1="274.0" x2="170.0" y2="292.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="170.0,299.0 173.7,290.8 166.3,290.8" fill="#b8bcc0"/>
+<line x1="510.0" y1="274.0" x2="510.0" y2="292.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="510.0,299.0 513.7,290.8 506.3,290.8" fill="#b8bcc0"/>
+<text x="520.0" y="292.0" text-anchor="start" fill="#a3a8ad" font-size="11">only if it differs</text>
+<rect x="16.0" y="300.0" width="308.0" height="100.0" rx="6" fill="#dedfe1" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="170.0" y="330.8" text-anchor="middle" fill="#1a1a1a" font-size="15" font-weight="bold">query</text>
+<text x="170.0" y="347.9" text-anchor="middle" fill="#4a4f55" font-size="11.5">the question as asked, spelling fixed</text>
+<text x="170.0" y="363.4" text-anchor="middle" fill="#4a4f55" font-size="11.5">&quot;taksi yerində saxladım&quot;</text>
+<text x="170.0" y="378.9" text-anchor="middle" fill="#4a4f55" font-size="11.5">(I parked in a taxi spot)</text>
+<line x1="250.0" y1="402.0" x2="250.0" y2="421.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="250.0,428.0 253.7,419.8 246.3,419.8" fill="#b8bcc0"/>
+<rect x="176.0" y="430.0" width="148.0" height="44.0" rx="6" fill="#d8ccec" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="250.0" y="448.1" text-anchor="middle" fill="#1a1a1a" font-size="13" font-weight="bold">Embed</text>
+<text x="250.0" y="464.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">768-dim vector</text>
+<line x1="90.0" y1="402.0" x2="90.0" y2="486.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="90.0,493.0 93.7,484.8 86.3,484.8" fill="#b8bcc0"/>
+<text x="98.0" y="452.0" text-anchor="start" fill="#a3a8ad" font-size="11">words</text>
+<line x1="250.0" y1="476.0" x2="250.0" y2="486.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="250.0,493.0 253.7,484.8 246.3,484.8" fill="#b8bcc0"/>
+<rect x="12.0" y="496.0" width="156.0" height="204.0" rx="10" fill="none" stroke="#4a4f55" stroke-width="1.3" stroke-dasharray="5 4"/>
+<rect x="172.0" y="496.0" width="156.0" height="204.0" rx="10" fill="none" stroke="#4a4f55" stroke-width="1.3" stroke-dasharray="5 4"/>
+<rect x="20.0" y="504.0" width="140.0" height="56.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="90.0" y="520.8" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">Elasticsearch</text>
+<text x="90.0" y="536.6" text-anchor="middle" fill="#4a4f55" font-size="10.5">codes, 10 hits</text>
+<text x="90.0" y="551.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">words only</text>
+<rect x="20.0" y="568.0" width="140.0" height="56.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="90.0" y="584.8" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">Elasticsearch</text>
+<text x="90.0" y="600.6" text-anchor="middle" fill="#4a4f55" font-size="10.5">named law, 7 hits</text>
+<text x="90.0" y="615.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">words only</text>
+<rect x="180.0" y="504.0" width="140.0" height="56.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="250.0" y="520.8" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">X semantic</text>
+<text x="250.0" y="536.6" text-anchor="middle" fill="#4a4f55" font-size="10.5">all laws, 30 hits</text>
+<text x="250.0" y="551.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">vectors only</text>
+<rect x="180.0" y="568.0" width="140.0" height="56.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="250.0" y="584.8" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">X hybrid</text>
+<text x="250.0" y="600.6" text-anchor="middle" fill="#4a4f55" font-size="10.5">all laws, 10 hits</text>
+<text x="250.0" y="615.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">0.5 vectors + 0.5 words</text>
+<rect x="180.0" y="632.0" width="140.0" height="56.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="250.0" y="648.8" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">X hybrid</text>
+<text x="250.0" y="664.6" text-anchor="middle" fill="#4a4f55" font-size="10.5">codes, 10 hits</text>
+<text x="250.0" y="679.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">0.5 vectors + 0.5 words</text>
+<rect x="356.0" y="300.0" width="308.0" height="100.0" rx="6" fill="#dedfe1" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="510.0" y="323.0" text-anchor="middle" fill="#1a1a1a" font-size="15" font-weight="bold">legal_query</text>
+<text x="510.0" y="340.2" text-anchor="middle" fill="#4a4f55" font-size="11.5">the question in statute terms</text>
+<text x="510.0" y="355.7" text-anchor="middle" fill="#4a4f55" font-size="11.5">&quot;taksi duracağında dayanma və</text>
+<text x="510.0" y="371.2" text-anchor="middle" fill="#4a4f55" font-size="11.5">durma qaydalarının pozulması&quot;</text>
+<text x="510.0" y="386.7" text-anchor="middle" fill="#4a4f55" font-size="11.5">(breaking parking rules at a taxi stand)</text>
+<line x1="590.0" y1="402.0" x2="590.0" y2="421.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="590.0,428.0 593.7,419.8 586.3,419.8" fill="#b8bcc0"/>
+<rect x="516.0" y="430.0" width="148.0" height="44.0" rx="6" fill="#d8ccec" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="590.0" y="448.1" text-anchor="middle" fill="#1a1a1a" font-size="13" font-weight="bold">Embed</text>
+<text x="590.0" y="464.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">768-dim vector</text>
+<line x1="430.0" y1="402.0" x2="430.0" y2="486.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="430.0,493.0 433.7,484.8 426.3,484.8" fill="#b8bcc0"/>
+<text x="438.0" y="452.0" text-anchor="start" fill="#a3a8ad" font-size="11">words</text>
+<line x1="590.0" y1="476.0" x2="590.0" y2="486.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="590.0,493.0 593.7,484.8 586.3,484.8" fill="#b8bcc0"/>
+<rect x="352.0" y="496.0" width="156.0" height="140.0" rx="10" fill="none" stroke="#4a4f55" stroke-width="1.3" stroke-dasharray="5 4"/>
+<rect x="512.0" y="496.0" width="156.0" height="140.0" rx="10" fill="none" stroke="#4a4f55" stroke-width="1.3" stroke-dasharray="5 4"/>
+<rect x="360.0" y="504.0" width="140.0" height="56.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="430.0" y="520.8" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">Elasticsearch</text>
+<text x="430.0" y="536.6" text-anchor="middle" fill="#4a4f55" font-size="10.5">all laws, 10 hits</text>
+<text x="430.0" y="551.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">words only</text>
+<rect x="360.0" y="568.0" width="140.0" height="56.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="430.0" y="584.8" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">Elasticsearch</text>
+<text x="430.0" y="600.6" text-anchor="middle" fill="#4a4f55" font-size="10.5">codes, 15 hits</text>
+<text x="430.0" y="615.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">words only</text>
+<rect x="520.0" y="504.0" width="140.0" height="56.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="590.0" y="520.8" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">X semantic</text>
+<text x="590.0" y="536.6" text-anchor="middle" fill="#4a4f55" font-size="10.5">all laws, 10 hits</text>
+<text x="590.0" y="551.1" text-anchor="middle" fill="#4a4f55" font-size="10.5">vectors only</text>
+<line x1="90.0" y1="700.0" x2="90.0" y2="722.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="250.0" y1="700.0" x2="250.0" y2="722.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="430.0" y1="636.0" x2="430.0" y2="722.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="590.0" y1="636.0" x2="590.0" y2="722.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="90.0" y1="722.0" x2="590.0" y2="722.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<text x="196.0" y="772.0" text-anchor="end" fill="#a3a8ad" font-size="11.5">up to 8 searches,</text>
+<text x="196.0" y="788.0" text-anchor="end" fill="#a3a8ad" font-size="11.5">all at the same time</text>
+<line x1="340.0" y1="722.0" x2="340.0" y2="742.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,749.0 343.7,740.8 336.3,740.8" fill="#b8bcc0"/>
+<rect x="210.0" y="750.0" width="260.0" height="54.0" rx="6" fill="#c8d0ec" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="773.0" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Merge, drop duplicates</text>
+<text x="340.0" y="790.0" text-anchor="middle" fill="#4a4f55" font-size="11.5">about 59 chunks</text>
+<line x1="340.0" y1="806.0" x2="340.0" y2="823.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,830.0 343.7,821.8 336.3,821.8" fill="#b8bcc0"/>
+<rect x="210.0" y="832.0" width="260.0" height="54.0" rx="6" fill="#ecd2b0" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="855.0" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Write the answer</text>
+<text x="340.0" y="872.0" text-anchor="middle" fill="#4a4f55" font-size="11.5">LLM, only from these chunks</text>
+<line x1="340.0" y1="888.0" x2="340.0" y2="905.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,912.0 343.7,903.8 336.3,903.8" fill="#b8bcc0"/>
+<rect x="210.0" y="914.0" width="260.0" height="54.0" rx="6" fill="#c8d0ec" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="937.0" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Link the citations</text>
+<text x="340.0" y="954.0" text-anchor="middle" fill="#4a4f55" font-size="11.5">||doc:chunk|| becomes a link</text>
+<line x1="340.0" y1="970.0" x2="340.0" y2="987.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,994.0 343.7,985.8 336.3,985.8" fill="#b8bcc0"/>
+<rect x="210.0" y="996.0" width="260.0" height="54.0" rx="6" fill="#dedfe1" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="1019.0" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Streamed answer</text>
+<text x="340.0" y="1036.0" text-anchor="middle" fill="#4a4f55" font-size="11.5">every claim links to its passage</text>
+<rect x="117.0" y="1068.0" width="13.0" height="13.0" rx="3" fill="#c8d0ec" stroke="#0e0e10" stroke-width="1.3"/>
+<text x="137.0" y="1078.5" text-anchor="start" fill="#a3a8ad" font-size="11.5">backend</text>
+<rect x="204.4" y="1068.0" width="13.0" height="13.0" rx="3" fill="#ecd2b0" stroke="#0e0e10" stroke-width="1.3"/>
+<text x="224.4" y="1078.5" text-anchor="start" fill="#a3a8ad" font-size="11.5">LLM call</text>
+<rect x="291.3" y="1068.0" width="13.0" height="13.0" rx="3" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.3"/>
+<text x="311.3" y="1078.5" text-anchor="start" fill="#a3a8ad" font-size="11.5">search index</text>
+<rect x="400.5" y="1068.0" width="13.0" height="13.0" rx="3" fill="#d8ccec" stroke="#0e0e10" stroke-width="1.3"/>
+<text x="420.5" y="1078.5" text-anchor="start" fill="#a3a8ad" font-size="11.5">embedding inference server</text>
+</svg>

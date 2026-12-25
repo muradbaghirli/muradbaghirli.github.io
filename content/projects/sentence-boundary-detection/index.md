@@ -5,22 +5,20 @@ description: "Character-level sentence boundary detector built specifically for 
 extra:
   local_image: "projects/sentence-boundary-detection/feature.svg"
   toc: true
+  stylesheets: ["projects/sentence-boundary-detection/sbd-widget.css"]
   short_title: "Legal Sentence Boundary Detection"
   summary: "Fast, tree-based sentence boundary detection for Azerbaijani legal text: 0.958 F1 at 3ms per request."
 ---
 
-*Status: **Complete** · Nov 2025 – Jan 2026 · [GitHub](https://github.com/muradbaghirli/SentenceBoundaryDetection)*
-
+*Status: **Complete**, Nov 2025 – Jan 2026, [GitHub](https://github.com/muradbaghirli/SentenceBoundaryDetection)*
 
 ## TL;DR
 
-We built a sentence boundary detector specialized for **Azerbaijani legal text**, not general-purpose prose. It is a random forest classifier that decides, for every candidate terminator character (`.`, `!`, `?`, `;`, quotes, newlines…), whether a sentence actually ends there. Each candidate is described by a 19-character context window plus 9 engineered linguistic and punctuation features. The model reaches **0.958 F1** on boundary detection.
+We built a sentence boundary detector for **Azerbaijani legal text**. Legal text is one of the hardest cases for sentence splitting, so the model also works well on general Azerbaijani text. It is a random forest classifier that decides, for every candidate terminator character (`.`, `!`, `?`, `;`, quotes, newlines…), whether a sentence actually ends there. Each candidate is described by a 19-character context window plus 9 engineered linguistic and punctuation features. The model reaches **0.958 F1** on boundary detection.
 
 For serving, we compiled the forest with Treelite and deployed it on **NVIDIA Triton Inference Server (FIL backend)** behind a FastAPI service. Inference latency dropped from **76ms to 3ms, a 25× speedup**.
 
----
-
-## Problem: Why Legal Text Breaks Sentence Splitters
+## Problem: why legal text breaks sentence splitters
 
 Sentence splitting is the first step of almost every NLP pipeline (chunking for retrieval, summarization, translation), and errors here propagate everywhere downstream. Legal documents are the hardest case: laws, regulations, court decisions and contracts are dense with abbreviations, numbered clauses, nested lists and citations. Splitting on `.` breaks immediately on Azerbaijani legal text:
 
@@ -31,20 +29,20 @@ Sentence splitting is the first step of almost every NLP pipeline (chunking for 
 
 General-purpose splitters are tuned for English, everyday prose and Wikipedia-style text. They miss both Azerbaijani-specific abbreviations and the structure of legal documents. Neural models would handle this, but they are overkill in cost and latency for a step that runs on every document.
 
----
-
-## Approach: Character-Level Classification
+## Approach: character-level classification
 
 The design follows the structure of the [CharBoundary](https://github.com/alea-institute/charboundary) library, adapted for Azerbaijani.
 
 <span class="loss-spike"></span>
 
-<img src="sbd-features.svg" class="light-img" alt="Step 1: three periods in an Azerbaijani sentence are candidates; the one after 'Prof' is an abbreviation, the other two are boundaries. Step 2: the candidate after 'verdi' becomes a 28-dim vector of 19 encoded context characters plus 9 binary linguistic flags." />
-<img src="sbd-features-dark.svg" class="dark-img" alt="Step 1: three periods in an Azerbaijani sentence are candidates; the one after 'Prof' is an abbreviation, the other two are boundaries. Step 2: the candidate after 'verdi' becomes a 28-dim vector of 19 encoded context characters plus 9 binary linguistic flags." />
+<div class="sbd-widget" data-widget="sbd-features">
+<img src="sbd-features.svg" class="light-img" alt="Step 1: three periods in an Azerbaijani sentence are candidates. The one after 'Prof' is an abbreviation, the other two are boundaries. Step 2: the candidate after 'verdi' becomes a 28-dim vector of 19 encoded context characters plus 9 binary linguistic flags." />
+<img src="sbd-features-dark.svg" class="dark-img" alt="Step 1: three periods in an Azerbaijani sentence are candidates. The one after 'Prof' is an abbreviation, the other two are boundaries. Step 2: the candidate after 'verdi' becomes a 28-dim vector of 19 encoded context characters plus 9 binary linguistic flags." />
+</div>
 
 **1. Candidate detection.** Only characters that *could* end a sentence are classified. Everything else is skipped, so the model sees a small fraction of the text.
 
-**2. Character encoding.** Each character is mapped to an integer by type: Azerbaijani letters (all 33, including `ə`, `ğ`, `ı`, `ş`, `ç`, `ö`, `ü`) get their own IDs; digits, terminators, whitespace, punctuation and other characters get category codes.
+**2. Character encoding.** Each character is mapped to an integer by type: Azerbaijani letters (all 33, including `ə`, `ğ`, `ı`, `ş`, `ç`, `ö`, `ü`) get their own IDs. Digits, terminators, whitespace, punctuation and other characters get category codes.
 
 **3. Feature vector (28 dims)** for each candidate position:
 
@@ -64,8 +62,6 @@ The design follows the structure of the [CharBoundary](https://github.com/alea-i
 **4. Classifier.** A random forest (128 trees, max depth 32) trained on labeled Azerbaijani text. Training and evaluation use a 0.75 probability threshold, which favors precision: a missed split is cheaper downstream than a wrong one.
 
 **5. Preprocessing.** Training text is normalized first: Cyrillic and Greek look-alike characters are mapped to Latin (`а → a`, `ә → ə`), and chunks with characters outside the Azerbaijani alphabet are dropped.
-
----
 
 ## Serving: Triton FIL
 
@@ -89,8 +85,6 @@ curl -X POST http://localhost:8000/segment \
   -d '{"text": "Bu birinci cümlədir. Bu isə ikinci cümlədir."}'
 ```
 
----
-
 ## Results
 
 <span id="loss-minimum"></span>
@@ -104,12 +98,8 @@ curl -X POST http://localhost:8000/segment \
 | Feature vector | 28 dims |
 | Model | Random forest, 128 trees, depth 32 |
 
----
-
 ## Team
 
 Built together with [Turan Abbasli](https://www.linkedin.com/in/turan-abbasli/) and [Rashad Mammadov](https://www.linkedin.com/in/rashad-mammadov1/).
 
----
-
-*Code on [GitHub](https://github.com/muradbaghirli/SentenceBoundaryDetection).*
+<script src="sbd-widget.js" defer></script>

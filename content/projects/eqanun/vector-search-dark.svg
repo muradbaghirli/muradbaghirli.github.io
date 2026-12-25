@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 880" width="680" height="880" role="img" aria-label="How an X search works" font-family="Arial, Helvetica, sans-serif">
+<text x="22.0" y="26.0" text-anchor="start" fill="#a3a8ad" font-size="13">1. one chunk in the index</text>
+<rect x="10.0" y="38.0" width="660.0" height="200.0" rx="10" fill="none" stroke="#4a4f55" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="40.0" y="66.0" text-anchor="start" fill="#8ea4ff" font-size="12.5" font-weight="bold">from the law</text>
+<text x="360.0" y="66.0" text-anchor="start" fill="#5fc97a" font-size="12.5" font-weight="bold">from the chunk</text>
+<text x="40.0" y="93.0" text-anchor="start" fill="#e4e4e4" font-size="12">law title</text>
+<rect x="130.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.8" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="143.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.81" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="156.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.77" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="169.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.21" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="182.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.56" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="195.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.45" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="208.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.52" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="221.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.24" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="234.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.28" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="247.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.46" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="260.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.3" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="273.0" y="82.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.47" stroke="#8ea4ff" stroke-width="0.9"/>
+<text x="40.0" y="119.0" text-anchor="start" fill="#e4e4e4" font-size="12">act type</text>
+<rect x="130.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.17" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="143.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.21" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="156.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.65" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="169.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.44" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="182.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.51" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="195.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.66" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="208.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.4" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="221.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.19" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="234.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.7" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="247.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.56" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="260.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.61" stroke="#8ea4ff" stroke-width="0.9"/>
+<rect x="273.0" y="108.0" width="11" height="13" rx="1.5" fill="#8ea4ff" fill-opacity="0.58" stroke="#8ea4ff" stroke-width="0.9"/>
+<text x="360.0" y="93.0" text-anchor="start" fill="#e4e4e4" font-size="12">heading</text>
+<rect x="450.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.83" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="463.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.4" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="476.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.68" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="489.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.41" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="502.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.55" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="515.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.61" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="528.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.37" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="541.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.21" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="554.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.48" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="567.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.65" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="580.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.56" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="593.0" y="82.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.46" stroke="#5fc97a" stroke-width="0.9"/>
+<text x="360.0" y="119.0" text-anchor="start" fill="#e4e4e4" font-size="12">sentence 1</text>
+<rect x="450.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.6" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="463.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.28" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="476.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.27" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="489.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.38" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="502.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.72" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="515.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.29" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="528.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.23" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="541.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.22" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="554.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.18" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="567.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.34" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="580.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.55" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="593.0" y="108.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.72" stroke="#5fc97a" stroke-width="0.9"/>
+<text x="360.0" y="145.0" text-anchor="start" fill="#e4e4e4" font-size="12">sentence 2</text>
+<rect x="450.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.38" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="463.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.41" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="476.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.35" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="489.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.36" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="502.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.69" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="515.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.53" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="528.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.33" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="541.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.22" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="554.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.7" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="567.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.65" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="580.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.73" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="593.0" y="134.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.32" stroke="#5fc97a" stroke-width="0.9"/>
+<circle cx="385.0" cy="162.0" r="1.5" fill="#e4e4e4"/>
+<circle cx="385.0" cy="167.0" r="1.5" fill="#e4e4e4"/>
+<circle cx="385.0" cy="172.0" r="1.5" fill="#e4e4e4"/>
+<circle cx="528.0" cy="162.0" r="1.5" fill="#5fc97a"/>
+<circle cx="528.0" cy="167.0" r="1.5" fill="#5fc97a"/>
+<circle cx="528.0" cy="172.0" r="1.5" fill="#5fc97a"/>
+<text x="360.0" y="197.0" text-anchor="start" fill="#e4e4e4" font-size="12">sentence n</text>
+<rect x="450.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.53" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="463.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.79" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="476.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.56" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="489.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.81" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="502.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.27" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="515.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.83" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="528.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.19" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="541.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.44" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="554.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.17" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="567.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.72" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="580.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.63" stroke="#5fc97a" stroke-width="0.9"/>
+<rect x="593.0" y="186.0" width="11" height="13" rx="1.5" fill="#5fc97a" fill-opacity="0.83" stroke="#5fc97a" stroke-width="0.9"/>
+<text x="40.0" y="160.0" text-anchor="start" fill="#a3a8ad" font-size="11">shared by every chunk</text>
+<text x="40.0" y="176.0" text-anchor="start" fill="#a3a8ad" font-size="11">of the same law</text>
+<text x="360.0" y="222.0" text-anchor="start" fill="#a3a8ad" font-size="11">one vector per sentence, as many as the chunk has</text>
+<text x="40.0" y="207.0" text-anchor="start" fill="#a3a8ad" font-size="11">each row of squares is an embedding,</text>
+<text x="40.0" y="222.0" text-anchor="start" fill="#a3a8ad" font-size="11">a list of numbers (shade = value)</text>
+<text x="22.0" y="262.0" text-anchor="start" fill="#a3a8ad" font-size="13">2. find candidates</text>
+<rect x="225.0" y="268.0" width="230.0" height="50.0" rx="6" fill="#d8ccec" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="288.9" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Query vector</text>
+<text x="340.0" y="305.9" text-anchor="middle" fill="#4a4f55" font-size="11.5">same model as the index</text>
+<line x1="340.0" y1="318.0" x2="340.0" y2="345.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="82.0" y1="345.0" x2="594.0" y2="345.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="82.0" y1="345.0" x2="82.0" y2="364.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="82.0,371.0 85.7,362.8 78.3,362.8" fill="#b8bcc0"/>
+<rect x="22.0" y="372.0" width="120.0" height="50.0" rx="6" fill="#c8d0ec" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="82.0" y="393.0" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">Law titles</text>
+<text x="82.0" y="408.9" text-anchor="middle" fill="#4a4f55" font-size="10.5">nearest 75</text>
+<line x1="210.0" y1="345.0" x2="210.0" y2="364.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="210.0,371.0 213.7,362.8 206.3,362.8" fill="#b8bcc0"/>
+<rect x="150.0" y="372.0" width="120.0" height="50.0" rx="6" fill="#c8d0ec" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="210.0" y="393.0" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">Act types</text>
+<text x="210.0" y="408.9" text-anchor="middle" fill="#4a4f55" font-size="10.5">nearest 75</text>
+<line x1="338.0" y1="345.0" x2="338.0" y2="364.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="338.0,371.0 341.7,362.8 334.3,362.8" fill="#b8bcc0"/>
+<rect x="278.0" y="372.0" width="120.0" height="50.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="338.0" y="393.0" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">Headings</text>
+<text x="338.0" y="408.9" text-anchor="middle" fill="#4a4f55" font-size="10.5">nearest 75</text>
+<line x1="466.0" y1="345.0" x2="466.0" y2="364.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="466.0,371.0 469.7,362.8 462.3,362.8" fill="#b8bcc0"/>
+<rect x="406.0" y="372.0" width="120.0" height="50.0" rx="6" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="466.0" y="393.0" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">Sentences</text>
+<text x="466.0" y="408.9" text-anchor="middle" fill="#4a4f55" font-size="10.5">nearest 75</text>
+<line x1="594.0" y1="345.0" x2="594.0" y2="364.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="594.0,371.0 597.7,362.8 590.3,362.8" fill="#b8bcc0"/>
+<rect x="534.0" y="372.0" width="120.0" height="50.0" rx="6" fill="#dedfe1" stroke="#0e0e10" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="594.0" y="393.0" text-anchor="middle" fill="#1a1a1a" font-size="12.5" font-weight="bold">BM25 words</text>
+<text x="594.0" y="408.9" text-anchor="middle" fill="#4a4f55" font-size="10.5">hybrid only</text>
+<line x1="82.0" y1="422.0" x2="82.0" y2="449.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="210.0" y1="422.0" x2="210.0" y2="449.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="338.0" y1="422.0" x2="338.0" y2="449.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="466.0" y1="422.0" x2="466.0" y2="449.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="594.0" y1="422.0" x2="594.0" y2="449.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="82.0" y1="449.0" x2="594.0" y2="449.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="340.0" y1="449.0" x2="340.0" y2="468.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,475.0 343.7,466.8 336.3,466.8" fill="#b8bcc0"/>
+<rect x="225.0" y="476.0" width="230.0" height="54.0" rx="6" fill="#dedfe1" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="491.2" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Candidates</text>
+<text x="340.0" y="508.2" text-anchor="middle" fill="#4a4f55" font-size="11.5">a chunk joins if any one</text>
+<text x="340.0" y="523.7" text-anchor="middle" fill="#4a4f55" font-size="11.5">of its vectors is close</text>
+<line x1="340.0" y1="532.0" x2="340.0" y2="551.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,558.0 343.7,549.8 336.3,549.8" fill="#b8bcc0"/>
+<text x="22.0" y="554.0" text-anchor="start" fill="#a3a8ad" font-size="13">3. score every candidate</text>
+<rect x="175.0" y="560.0" width="330.0" height="92.0" rx="6" fill="#ecd2b0" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="586.5" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">First phase</text>
+<text x="340.0" y="603.5" text-anchor="middle" fill="#4a4f55" font-size="11.5">best sentence × 0.75 + heading × 0.20</text>
+<text x="340.0" y="619.0" text-anchor="middle" fill="#4a4f55" font-size="11.5">+ law title × 0.10 + act type × 0.05</text>
+<text x="340.0" y="634.5" text-anchor="middle" fill="#4a4f55" font-size="11.5">+ freshness × 0.2, laws not in force score 0</text>
+<line x1="340.0" y1="654.0" x2="340.0" y2="673.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,680.0 343.7,671.8 336.3,671.8" fill="#b8bcc0"/>
+<text x="22.0" y="676.0" text-anchor="start" fill="#a3a8ad" font-size="13">4. score the top 100 again</text>
+<rect x="175.0" y="682.0" width="330.0" height="74.0" rx="6" fill="#ecd2b0" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="707.2" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Second phase</text>
+<text x="340.0" y="724.2" text-anchor="middle" fill="#4a4f55" font-size="11.5">bonus when several sentences match</text>
+<text x="340.0" y="739.7" text-anchor="middle" fill="#4a4f55" font-size="11.5">above 0.75, not just one</text>
+<line x1="340.0" y1="758.0" x2="340.0" y2="777.0" stroke="#b8bcc0" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="340.0,784.0 343.7,775.8 336.3,775.8" fill="#b8bcc0"/>
+<rect x="225.0" y="786.0" width="230.0" height="50.0" rx="6" fill="#dedfe1" stroke="#0e0e10" stroke-width="1.6"/>
+<text x="340.0" y="807.0" text-anchor="middle" fill="#1a1a1a" font-size="14" font-weight="bold">Ranked chunks</text>
+<text x="340.0" y="824.0" text-anchor="middle" fill="#4a4f55" font-size="11.5">to the answer model</text>
+<rect x="155.0" y="858.0" width="13.0" height="13.0" rx="3" fill="#c8d0ec" stroke="#0e0e10" stroke-width="1.3"/>
+<text x="175.0" y="868.5" text-anchor="start" fill="#a3a8ad" font-size="11.5">law vector</text>
+<rect x="250.8" y="858.0" width="13.0" height="13.0" rx="3" fill="#c0dcc3" stroke="#0e0e10" stroke-width="1.3"/>
+<text x="270.8" y="868.5" text-anchor="start" fill="#a3a8ad" font-size="11.5">chunk vector</text>
+<rect x="360.0" y="858.0" width="13.0" height="13.0" rx="3" fill="#d8ccec" stroke="#0e0e10" stroke-width="1.3"/>
+<text x="380.0" y="868.5" text-anchor="start" fill="#a3a8ad" font-size="11.5">query vector</text>
+<rect x="467.3" y="858.0" width="13.0" height="13.0" rx="3" fill="#ecd2b0" stroke="#0e0e10" stroke-width="1.3"/>
+<text x="487.3" y="868.5" text-anchor="start" fill="#a3a8ad" font-size="11.5">ranking</text>
+</svg>

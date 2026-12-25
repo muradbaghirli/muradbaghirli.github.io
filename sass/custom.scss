@@ -322,6 +322,24 @@ h3, h4 { font-weight: 600; }
     opacity: 0.8;
 }
 
+// Pinned project cards: small pin in the top-right corner.
+.card {
+    position: relative;
+}
+
+.card-pinned {
+    display: flex;
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    color: var(--meta-color);
+
+    svg {
+        width: 0.85rem;
+        height: 0.85rem;
+    }
+}
+
 // ── Lists (experience rows, archive): mono dates ──────────────────────────
 .bloglist-meta .date,
 .meta,
@@ -352,6 +370,7 @@ code {
 
 hr {
     border-color: var(--divider-color);
+    height: 2px;
 }
 
 // ── Footer: small and quiet ───────────────────────────────────────────────
@@ -592,4 +611,9 @@ pre::before {
 .meta .separator {
     margin-inline-start: -0.2rem;
     margin-inline-end: 0.2rem;
+}
+
+// Hide tabi's "reset mode to default" arrow next to the theme switcher.
+.theme-resetter {
+    display: none !important;
 }

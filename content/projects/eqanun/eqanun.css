@@ -1,0 +1,22 @@
+/* e-qanun project page. */
+
+/* A formula wider than the column scrolls inside itself instead of widening the page. */
+.eq-math {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* Phones: a wide table scrolls inside itself too, with slightly smaller cells. */
+@media (max-width: 600px) {
+    article table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    article table th,
+    article table td {
+        padding-inline: 6px;
+        font-size: 0.85rem;
+    }
+}
