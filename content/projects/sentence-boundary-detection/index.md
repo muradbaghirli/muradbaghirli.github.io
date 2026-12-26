@@ -10,7 +10,7 @@ extra:
   summary: "Fast, tree-based sentence boundary detection for Azerbaijani legal text: 0.958 F1 at 3ms per request."
 ---
 
-*Status: **Complete**, Nov 2025 – Jan 2026, [GitHub](https://github.com/muradbaghirli/SentenceBoundaryDetection)*
+*Nov 2025 – Jan 2026, [GitHub](https://github.com/muradbaghirli/SentenceBoundaryDetection)*
 
 ## TL;DR
 

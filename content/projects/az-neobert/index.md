@@ -1,6 +1,6 @@
 ---
 title: "AzNEOBERT — Azerbaijani BERT from Scratch on 12B Tokens"
-date: 2026-01-01
+date: 2026-06-01
 description: "Training a modern BERT-style encoder for Azerbaijani from scratch using the NeoBERT architecture: RoPE, SwiGLU, Pre-RMSNorm, Flash Attention 3. 28 layers, 12.2B tokens, 8× H200 GPUs. Loss 11.1 → 2.35 in first 4k steps."
 extra:
   local_image: "projects/az-neobert/feature.svg"

@@ -154,7 +154,12 @@ Current section extra: {% if current_section %}{{ current_section.extra | json_e
             {#- Date -#}
             {%- set show_date_value %}{{< evaluate_setting_priority setting="show_date" default_global_value="true" />}}{% endset -%}
             {%- if page.date and show_date_value | trim == "true" -%}
-                {%- set format_date_value %}{{< format_date date={page.date} short={true} />}}{% endset -%}
+                {%- if "/projects/" in page.path -%}
+                    {#- Site override: project pages show only the month and year (e.g. "Dec 2026"). -#}
+                    {%- set format_date_value = page.date | date(format="%b %Y") -%}
+                {%- else -%}
+                    {%- set format_date_value %}{{< format_date date={page.date} short={true} />}}{% endset -%}
+                {%- endif -%}
                 <li><time class="dt-published" datetime="{{ page.date }}">{%- if previous_visible -%}{{ separator_with_class | safe }}{%- endif -%}{{ format_date_value | trim }}</time></li>
                 {#- Variable to keep track of whether we've shown a section, to avoid separators as the first element -#}
                 {%- set previous_visible = true -%}
