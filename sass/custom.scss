@@ -158,6 +158,12 @@ header::before {
     max-width: 56rem; // header a touch wider than content, like Linkita
 }
 
+// The header has no name (templates/partials/nav.html): keep the menu on the right.
+.navbar.no-title { justify-content: flex-end; }
+@media only screen and (max-width: 600px) {
+    .navbar.no-title .nav-navs { margin-top: 0; }
+}
+
 .home-title {
     color: var(--text-color-high-contrast);
     font-weight: 600;

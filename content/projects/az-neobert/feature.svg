@@ -16,11 +16,11 @@
   </style>
 
   <!-- Small top label -->
-  <text x="600" y="105" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="2" class="top-label">AZERBAIJANI NLP · AZBERT PIPELINE</text>
+  <text x="600" y="105" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="2" class="top-label">AZERBAIJANI NLP, AZBERT PIPELINE</text>
 
   <!-- Main title -->
   <text x="600" y="185" text-anchor="middle" font-size="58" font-weight="700" class="title">AzNEOBERT</text>
-  <text x="600" y="225" text-anchor="middle" font-size="17" class="subtitle">Azerbaijani encoder · pretrained from scratch · 28 layers</text>
+  <text x="600" y="225" text-anchor="middle" font-size="17" class="subtitle">Azerbaijani encoder, pretrained from scratch, 28 layers</text>
 
   <!-- Architecture innovation pills — 4 modern components -->
   <!-- Pill 1: RoPE — indigo -->
@@ -40,7 +40,7 @@
   <text x="859" y="358" text-anchor="middle" font-size="24" font-weight="700" fill="#ffffff">Flash Attn 3</text>
 
   <!-- Model spec below -->
-  <text x="600" y="490" text-anchor="middle" font-size="30" font-weight="600" font-style="italic" class="spec">28 layers · 768 hidden · ~160M params</text>
-  <text x="600" y="525" text-anchor="middle" font-size="14" class="tagline">12.2B tokens · 8× NVIDIA H200 · loss 11.1 → 2.35</text>
+  <text x="600" y="490" text-anchor="middle" font-size="30" font-weight="600" font-style="italic" class="spec">28 layers, 768 hidden, ~160M params</text>
+  <text x="600" y="525" text-anchor="middle" font-size="14" class="tagline">12.2B tokens, 8× NVIDIA H200, loss 11.1 → 2.35</text>
 
 </svg>

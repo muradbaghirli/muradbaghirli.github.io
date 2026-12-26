@@ -558,7 +558,7 @@
     var dir = slider("direction", 0, 359, 1, 31, function (v) { return v + "°"; });
     freq.el.querySelector(".tr-val").classList.add("tr-val-unitpad"); // reserve the "°" width, so both numbers line up
     var num = h("strong", { class: "tr-mono" }), swatch = h("span", { class: "tr-swatch" });
-    var playIcon = h("span", { class: "tr-link-icon", "aria-hidden": "true", text: "▶" }), playText = document.createTextNode("build the map");
+    var playIcon = h("span", { class: "tr-link-icon", "aria-hidden": "true", text: "▶" }), playText = h("span", { class: "tr-play-text", text: "build the map" });
     var play = h("button", { type: "button", class: "tr-link tr-play" }, [playIcon, playText]);
     var stats = h("p", { class: "tr-stats" }, ["Sum of panel 3: ", num, ", shown on the map as ", swatch]);
     var progress = h("p", { class: "tr-stats", hidden: "" });
@@ -765,10 +765,11 @@
     typeChips.el.classList.add("tr-seg");
     // Two labeled rows: what goes in the circle (the key), and how big the circle is.
     root.appendChild(h("div", { class: "tr-form" }, [
-      h("div", { class: "tr-form-row" }, [h("span", { class: "tr-slider-label", text: "key" }), typeChips.el, reseed]),
+      h("div", { class: "tr-form-row" }, [h("span", { class: "tr-slider-label", text: "key" }), typeChips.el]),
       rad.el
     ]));
-    root.appendChild(stats);
+    // The stats on the left, "new key" in the bottom-right corner.
+    root.appendChild(h("div", { class: "tr-foot" }, [stats, reseed]));
     function countMask(rr) { var m = trMask(N, rr), c = 0; for (var i = 0; i < m.length; i++) c += m[i]; return c; }
     function std(a) { var s = 0, q = 0; for (var i = 0; i < a.length; i++) { s += a[i]; q += a[i] * a[i]; } s /= a.length; return Math.sqrt(q / a.length - s * s); }
     function draw() {

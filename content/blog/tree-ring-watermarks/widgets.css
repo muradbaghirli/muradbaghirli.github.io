@@ -29,6 +29,11 @@
 .tr-paper-fig img { border-radius: 12px; background: #fff; width: 100%; height: auto; }
 .tr-paper-fig figcaption { margin-top: 0.5rem; font-size: 0.78rem; line-height: 1.4; }
 
+/* Hook image at the top of the post (the same picture as the preview card). */
+.tr-hook-fig { display: block; margin: 1.5rem auto; max-width: 360px; text-align: center; }
+.tr-hook-fig img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.tr-hook-fig figcaption { margin-top: 0.5rem; font-size: 0.78rem; line-height: 1.4; }
+
 .tr-reveal { position: relative; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .tr-reveal .tr-reveal-img { background-image: var(--light); background-size: 100% 100%; pointer-events: none; }
 [data-theme='dark'] .tr-reveal .tr-reveal-img { background-image: var(--dark); }
@@ -193,17 +198,14 @@
     opacity: 0.7;
 }
 .tr-link:hover, .tr-link:focus-visible { opacity: 1; }
-.tr-link-icon { display: inline-block; transition: transform 0.35s ease; }
-/* The play / replay action above a figure. Only the refresh arrow turns on hover. */
+.tr-link-icon { display: inline-block; }
+/* The play / replay action above a figure. */
 .tr-play-row { margin-bottom: 0.75rem; }
 /* Blue (from the maps' color scale) and not faded, so the animation is easy to find. */
 .tr-play, .tr-play:hover { margin-left: 0; color: #1d91c0; font-weight: 600; opacity: 1; }
-.tr-play:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+/* Underline only the word, not the icon (an underline on the whole button also draws a line by the icon). */
+.tr-play:hover .tr-play-text, .tr-play:focus-visible .tr-play-text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 .tr-play .tr-link-icon { width: 1em; text-align: center; }
-.tr-play:hover .tr-link-icon { transform: none; }
-.tr-link:hover .tr-link-icon { transform: rotate(180deg); }
-.tr-link:active .tr-link-icon { transform: rotate(360deg); transition-duration: 0.15s; }
-@media (prefers-reduced-motion: reduce) { .tr-link-icon { transition: none; } }
 
 .tr-paired { margin-top: 0.9rem; }
 .tr-group { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
@@ -266,6 +268,9 @@
     line-height: 1.5;
 }
 .tr-sub { margin: 0.6rem 0 0.35rem; }
+/* A widget's last row: text on the left, an action pinned to the bottom-right corner. */
+.tr-foot { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-end; }
+.tr-foot .tr-link { flex: none; margin-left: 0; }
 .tr-line { font-size: 0.78rem; font-family: var(--mono-font, monospace); white-space: nowrap; }
 .tr-card-pick { margin-bottom: 0.6rem; font-size: 0.85rem; }
 .tr-photo { margin-inline: auto; width: 76%; }

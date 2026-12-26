@@ -1,12 +1,13 @@
 ---
 title: "e-qanun.ai - AI-Powered Legal Search for Azerbaijani Law"
 date: 2025-09-25
+aliases: ["/projects/eqanun/"]
 description: "State-commissioned legal search engine serving 25k users. Multi-stage retrieval pipeline combining BM25, dense vectors, and cross-encoder re-ranking — all under 200ms."
 extra:
-  local_image: "projects/eqanun/feature.png"
+  local_image: "projects/eqanunai/feature.png"
   toc: true
   katex: true
-  stylesheets: ["projects/eqanun/eqanun.css"]
+  stylesheets: ["projects/eqanunai/eqanun.css"]
   pinned: true
   short_title: "e-qanun.ai"
   summary: "Azerbaijan's national legal search engine: hybrid retrieval, re-ranking and RAG."
@@ -18,15 +19,15 @@ extra:
 
 [e-qanun.ai](https://www.e-qanun.ai/) is Azerbaijan's national legal search engine. When a user asks a question, it streams an answer written only from the text of the laws, with a clickable citation after every claim. This page covers how that answer is produced:
 
-- **Retrieval.** The question is restated in legal terminology, then up to eight searches run in parallel: semantic and hybrid searches in X over one embedding per sentence, and keyword searches in Elasticsearch.
+- **Retrieval.** The question is restated in legal terminology, then up to eight searches run in parallel: semantic and hybrid searches in Vespa over one embedding per sentence, and keyword searches in Elasticsearch.
 - **Generation.** The retrieved passages go to an LLM that may answer only from them. Its citation markers are turned into links to the cited passages while the answer streams.
 
-The page does not cover the search results, the list of document chunks shown below the AI answer (the *Süni intellekt əsaslı təhlil* panel). They come from a separate search over the same X and Elasticsearch indexes, with an additional reranking step. It also leaves out other important parts of the system, such as how laws are cut into chunks and model training.
+The page does not cover the search results, the list of document chunks shown below the AI answer (the *Süni intellekt əsaslı təhlil* panel). They come from a separate search over the same Vespa and Elasticsearch indexes, with an additional reranking step. It also leaves out other important parts of the system, such as how laws are cut into chunks and model training.
 
-<img src="chat-pipeline.svg" class="light-img" alt="Legal chat pipeline. The question is cleaned up, then an LLM checks that it is a legal question and writes it two ways: the query, the question as asked with its spelling fixed (taksi yerinde saxladim becomes taksi yerində saxladım), and the legal_query, the question in statute terms, for example taksi yerinde saxladim (I parked in a taxi spot) becomes taksi duracağında dayanma və durma qaydalarının pozulması (breaking parking rules at a taxi stand). Each version goes to Elasticsearch as words and is embedded for X, giving up to 8 searches at the same time. The results are merged, an LLM writes the answer from them, and its citations become links." />
-<img src="chat-pipeline-dark.svg" class="dark-img" alt="Legal chat pipeline. The question is cleaned up, then an LLM checks that it is a legal question and writes it two ways: the query, the question as asked with its spelling fixed (taksi yerinde saxladim becomes taksi yerində saxladım), and the legal_query, the question in statute terms, for example taksi yerinde saxladim (I parked in a taxi spot) becomes taksi duracağında dayanma və durma qaydalarının pozulması (breaking parking rules at a taxi stand). Each version goes to Elasticsearch as words and is embedded for X, giving up to 8 searches at the same time. The results are merged, an LLM writes the answer from them, and its citations become links." />
+<img src="chat-pipeline.svg" class="light-img" alt="Legal chat pipeline. The question is cleaned up, then an LLM checks that it is a legal question and writes it two ways: the query, the question as asked with its spelling fixed (taksi yerinde saxladim becomes taksi yerində saxladım), and the legal_query, the question in statute terms, for example taksi yerinde saxladim (I parked in a taxi spot) becomes taksi duracağında dayanma və durma qaydalarının pozulması (breaking parking rules at a taxi stand). Each version goes to Elasticsearch as words and is embedded for Vespa, giving up to 8 searches at the same time. The results are merged, an LLM writes the answer from them, and its citations become links." />
+<img src="chat-pipeline-dark.svg" class="dark-img" alt="Legal chat pipeline. The question is cleaned up, then an LLM checks that it is a legal question and writes it two ways: the query, the question as asked with its spelling fixed (taksi yerinde saxladim becomes taksi yerində saxladım), and the legal_query, the question in statute terms, for example taksi yerinde saxladim (I parked in a taxi spot) becomes taksi duracağında dayanma və durma qaydalarının pozulması (breaking parking rules at a taxi stand). Each version goes to Elasticsearch as words and is embedded for Vespa, giving up to 8 searches at the same time. The results are merged, an LLM writes the answer from them, and its citations become links." />
 
-The backend is one async FastAPI service that streams over server-sent events. Behind it are X, Elasticsearch and an embedding server (Text Embeddings Inference).
+The backend is one async FastAPI service that streams over server-sent events. Behind it are Vespa, Elasticsearch and an embedding server (Text Embeddings Inference).
 
 ## Understanding the question
 
@@ -56,38 +57,38 @@ The query and the `legal_query` are embedded in parallel, then all searches run 
 |---|---|---|---|---|
 | Keyword | query | Elasticsearch | 10 | codes only |
 | Keyword, named law | query without the law name | Elasticsearch | 7 | the named code |
-| Semantic | query | X `semantic` | 30 | all laws |
-| Hybrid 0.5 | query | X `hybrid` | 10 | all laws |
-| Hybrid 0.5 | query | X `hybrid` | 10 | codes only |
+| Semantic | query | Vespa `semantic` | 30 | all laws |
+| Hybrid 0.5 | query | Vespa `hybrid` | 10 | all laws |
+| Hybrid 0.5 | query | Vespa `hybrid` | 10 | codes only |
 | Keyword | legal_query | Elasticsearch | 10 | all laws |
 | Keyword | legal_query | Elasticsearch | 15 | codes only |
-| Semantic | legal_query | X `semantic` | 10 | all laws |
+| Semantic | legal_query | Vespa `semantic` | 10 | all laws |
 
-The three `legal_query` searches run only when the restated question differs from the original. Several searches are restricted to the codes (Civil, Criminal, Labor and so on), where most everyday legal questions are answered. The two X rank profiles and the keyword query are described below.
+The three `legal_query` searches run only when the restated question differs from the original. Several searches are restricted to the codes (Civil, Criminal, Labor and so on), where most everyday legal questions are answered. The two Vespa rank profiles and the keyword query are described below.
 
-### The X index
+### The Vespa index
 
-Every law is cut into chunks, passages that keep their place in the law's hierarchy of sections, chapters and articles. Every chunk is indexed twice: in **Elasticsearch** for exact keyword search, and in **X** for vector and BM25 search.
+Every law is cut into chunks, passages that keep their place in the law's hierarchy of sections, chapters and articles. Every chunk is indexed twice: in **Elasticsearch** for exact keyword search, and in **Vespa** for vector and BM25 search.
 
-In X the data is a parent and child pair of schemas:
+In Vespa the data is a parent and child pair of schemas:
 
 - **`docs`**, one per law: the act type, the adoption and last-change dates, whether the law is in force, and two embeddings (one of the title, one of the act type).
 - **`chunks`**, the unit that is searched: the chunk text, its heading path, one embedding per heading, and **one embedding per sentence**.
 
-<img src="vector-search.svg" class="light-img" alt="How an X search works. 1: a chunk in the index has one vector per sentence and one for its heading, plus the law title and act type vectors shared by every chunk of that law. 2: the query vector runs four nearest-neighbor searches, over law titles, act types, headings and sentences, plus BM25 in hybrid searches. A chunk becomes a candidate if any one of its vectors is close. 3: the first phase scores every candidate from its best sentence, heading, law title, act type and freshness, and laws not in force score 0. 4: the second phase rescores the top 100 with a bonus when several sentences match above 0.75." />
-<img src="vector-search-dark.svg" class="dark-img" alt="How an X search works. 1: a chunk in the index has one vector per sentence and one for its heading, plus the law title and act type vectors shared by every chunk of that law. 2: the query vector runs four nearest-neighbor searches, over law titles, act types, headings and sentences, plus BM25 in hybrid searches. A chunk becomes a candidate if any one of its vectors is close. 3: the first phase scores every candidate from its best sentence, heading, law title, act type and freshness, and laws not in force score 0. 4: the second phase rescores the top 100 with a bonus when several sentences match above 0.75." />
+<img src="vector-search.svg" class="light-img" alt="How a Vespa search works. 1: a chunk in the index has one vector per sentence and one for its heading, plus the law title and act type vectors shared by every chunk of that law. 2: the query vector runs four nearest-neighbor searches, over law titles, act types, headings and sentences, plus BM25 in hybrid searches. A chunk becomes a candidate if any one of its vectors is close. 3: the first phase scores every candidate from its best sentence, heading, law title, act type and freshness, and laws not in force score 0. 4: the second phase rescores the top 100 with a bonus when several sentences match above 0.75." />
+<img src="vector-search-dark.svg" class="dark-img" alt="How a Vespa search works. 1: a chunk in the index has one vector per sentence and one for its heading, plus the law title and act type vectors shared by every chunk of that law. 2: the query vector runs four nearest-neighbor searches, over law titles, act types, headings and sentences, plus BM25 in hybrid searches. A chunk becomes a candidate if any one of its vectors is close. 3: the first phase scores every candidate from its best sentence, heading, law title, act type and freshness, and laws not in force score 0. 4: the second phase rescores the top 100 with a bonus when several sentences match above 0.75." />
 
 The sentence vectors are the core of the design. A chunk is retrieved when any one of its sentences is close to the query. Compared with one vector per chunk, this has two advantages. A long article that covers several topics is not averaged into one blurry vector. And the score of every sentence is available to the ranking, which can then prefer a chunk where several sentences match over a chunk with one.
 
-All embeddings are computed outside X at indexing time, by the same model that embeds the queries. Cutting legal text into sentences is a problem of its own, see [Legal Sentence Boundary Detection](@/projects/sentence-boundary-detection/index.md).
+All embeddings are computed outside Vespa at indexing time, by the same model that embeds the queries. Cutting legal text into sentences is a problem of its own, see [Legal Sentence Boundary Detection](@/projects/sentence-boundary-detection/index.md).
 
 The text fields (chunk text, heading path, law title) are indexed for BM25 with 5-character n-grams instead of stemming. Azerbaijani is agglutinative, so `məhkəmə` (court) and `məhkəmələrdə` (in the courts) share their n-grams and match without a stemmer.
 
-### X candidates
+### Vespa candidates
 
-Each X search does retrieval and two ranking phases in a single request. The candidates come from four nearest-neighbor searches, over law titles, act types, headings and sentences, with 75 target hits each. X uses an HNSW index for these vector searches, which makes them much faster than comparing the query with every vector. A chunk becomes a candidate if the query is close to any one of them. The hybrid searches add a fifth source, chunks that match the query words through BM25.
+Each Vespa search does retrieval and two ranking phases in a single request. The candidates come from four nearest-neighbor searches, over law titles, act types, headings and sentences, with 75 target hits each. Vespa uses an HNSW index for these vector searches, which makes them much faster than comparing the query with every vector. A chunk becomes a candidate if the query is close to any one of them. The hybrid searches add a fifth source, chunks that match the query words through BM25.
 
-### X ranking
+### Vespa ranking
 
 **First phase.** Every candidate gets a weighted sum of four similarities, plus freshness:
 

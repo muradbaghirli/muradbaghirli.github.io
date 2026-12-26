@@ -3,7 +3,7 @@ title: "Murad Baghirli"
 extra:
   header:
     title: "Murad Baghirli"
-    subtitle: "ML Engineer · Search & Retrieval · MSE CS @ Johns Hopkins"
+    subtitle: "ML Engineer, Search & Retrieval, MSE CS @ Johns Hopkins"
   projects_path: "projects/_index.md"
   max_projects: 3
   experience:

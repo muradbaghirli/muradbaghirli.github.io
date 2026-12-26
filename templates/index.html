@@ -26,14 +26,14 @@
                 </section>
                 <section class="bloglist-content {% if divider %}bottom-divider{% endif %}">
                     <div>
-                        <h2 class="bloglist-title"><a href="{{ get_url(path='@/experience.md') }}">{{ item.role }}</a></h2>
+                        <h2 class="bloglist-title"><a href="{{ get_url(path='@/about.md') ~ '#experience' }}">{{ item.role }}</a></h2>
                         <div class="description"><p>{{ item.org }}</p></div>
                     </div>
                 </section>
             {%- endfor %}
         </div>
         <div class="all-posts" id="all-experience">
-            <a href="{{ get_url(path='@/experience.md') }}">Full experience&nbsp;<span class="arrow">⟶</span></a>
+            <a href="{{ get_url(path='@/about.md') ~ '#experience' }}">Full experience&nbsp;<span class="arrow">⟶</span></a>
         </div>
     </div>
 {%- endif %}
